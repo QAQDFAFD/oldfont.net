@@ -14,11 +14,12 @@ export default function EraCopywriterWidget({
   defaultEra?: EraStyleId
   onApplyText?: (text: string, recommendedFontId?: string) => void
 }) {
-  const { user, consumeCredits } = useUser()
+  const { user, consumeCredits, openAuthModal, openPaywall, setServerQuotaRemaining } = useUser()
   const [input, setInput] = useState('Welcome to our grand evening celebration.')
   const [era, setEra] = useState<EraStyleId>(defaultEra)
   const [output, setOutput] = useState('')
   const [recommendedFont, setRecommendedFont] = useState<string | undefined>()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -27,6 +28,7 @@ export default function EraCopywriterWidget({
     if (!consumeCredits(AI_CREDIT_COSTS.eraRewrite, `era_rewrite_${era}`)) return
     setLoading(true)
     setCopied(false)
+    setErrorMessage(null)
     try {
       const res = await fetch('/api/ai/era-rewrite', {
         method: 'POST',
@@ -36,6 +38,21 @@ export default function EraCopywriterWidget({
       const data = (await res.json()) as {
         rewritten?: string
         recommendedFontId?: string
+        remainingToday?: number
+        code?: string
+        error?: string
+      }
+      if (typeof data.remainingToday === 'number') {
+        setServerQuotaRemaining(data.remainingToday)
+      }
+      if (!res.ok) {
+        if (res.status === 401) {
+          openAuthModal(data.error)
+        } else if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') {
+          openPaywall('ai_credits')
+        }
+        setErrorMessage(data.error || 'Era rewrite failed.')
+        return
       }
       if (data.rewritten) {
         setOutput(data.rewritten)
@@ -93,11 +110,17 @@ export default function EraCopywriterWidget({
           type='button'
           disabled={loading || !input.trim()}
           onClick={handleRewrite}
-          className='rounded-lg bg-brass px-4 py-2 text-sm font-semibold text-white hover:bg-brass/90 disabled:opacity-50 md:col-span-3'
+          className='rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#2b2926] active:scale-[0.98] disabled:opacity-50 md:col-span-3 dark:bg-[#f3f0ea] dark:text-[#151412]'
         >
           {loading ? 'Rewriting...' : 'Rewrite for Era'}
         </button>
       </div>
+
+      {errorMessage && (
+        <p className='mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300'>
+          {errorMessage}
+        </p>
+      )}
 
       {output && (
         <div className='mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brass/25 bg-white p-3 dark:bg-gray-800'>

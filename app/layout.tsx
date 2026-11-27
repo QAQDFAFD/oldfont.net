@@ -7,8 +7,7 @@ import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
 import Container from '@/components/layout/Container'
 import GoogleAnalytics from '@/components/layout/GoogleAnalytics'
-import UpgradeModal from '@/components/billing/UpgradeModal'
-import AuthModal from '@/components/billing/AuthModal'
+import StudioModals from '@/components/providers/StudioModals'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://oldfont.net'),
@@ -65,9 +64,13 @@ export const metadata: Metadata = {
     images: ['/og/og-image.png']
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/logo-icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }
+    ],
     shortcut: '/favicon.ico',
-    apple: '/favicon.ico'
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
   }
 }
 
@@ -82,8 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Container>{children}</Container>
             </main>
             <SiteFooter />
-            <UpgradeModal />
-            <AuthModal />
+            <StudioModals />
             <GoogleAnalytics />
           </UserProvider>
         </ThemeProvider>

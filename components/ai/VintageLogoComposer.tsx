@@ -21,7 +21,7 @@ const VIBE_OPTIONS: { id: BrandVibe; label: string }[] = [
 ]
 
 export default function VintageLogoComposer() {
-  const { user, hasProExports, consumeCredits, openPaywall } = useUser()
+  const { user, hasProExports, consumeCredits, openPaywall, openAuthModal, setServerQuotaRemaining } = useUser()
   const [brandName, setBrandName] = useState('IRONWOOD')
   const [subtitle, setSubtitle] = useState('SMALL-BATCH ROASTERY')
   const [year, setYear] = useState('EST. 1924')
@@ -57,6 +57,18 @@ export default function VintageLogoComposer() {
         ink?: string
         frame?: FrameMode
         rationale?: string
+        remainingToday?: number
+        code?: string
+        error?: string
+      }
+      if (typeof data.remainingToday === 'number') {
+        setServerQuotaRemaining(data.remainingToday)
+      }
+      if (!res.ok) {
+        if (res.status === 401) openAuthModal(data.error)
+        else if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') openPaywall('ai_credits')
+        if (data.error) setRationale(data.error)
+        return
       }
       if (data.fontId) setFontId(data.fontId)
       if (data.subtitle) setSubtitle(data.subtitle)

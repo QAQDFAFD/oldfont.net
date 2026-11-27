@@ -29,7 +29,8 @@ const PLACEMENTS: { id: string; label: string; skinTone: string; curveNote: stri
 ]
 
 export default function TattooLetteringStudio() {
-  const { user, hasProExports, consumeCredits, openPaywall } = useUser()
+  const { user, hasProExports, consumeCredits, openPaywall, openAuthModal, setServerQuotaRemaining } =
+    useUser()
   const [text, setText] = useState('Memento Mori')
   const [fontId, setFontId] = useState('unifraktur')
   const [placementId, setPlacementId] = useState('inner forearm')
@@ -164,6 +165,18 @@ export default function TattooLetteringStudio() {
         recommendedRotation?: number
         recommendedOpacity?: number
         needleAdvice?: string
+        remainingToday?: number
+        code?: string
+        error?: string
+      }
+      if (typeof data.remainingToday === 'number') {
+        setServerQuotaRemaining(data.remainingToday)
+      }
+      if (!res.ok) {
+        if (res.status === 401) openAuthModal(data.error)
+        else if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') openPaywall('ai_credits')
+        setStatusMessage(data.error || 'Tattoo preview update failed.')
+        return
       }
       if (data.mode === 'ai' && data.imageUrl) {
         setAiMockupUrl(data.imageUrl)
@@ -356,9 +369,17 @@ export default function TattooLetteringStudio() {
             </label>
           </div>
 
-          <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-brass/40 px-3 py-2 text-xs'>
-            <span>Try on your own skin photo:</span>
-            <label className='inline-flex cursor-pointer items-center gap-1 rounded bg-parchment px-2.5 py-1 font-semibold text-ink hover:bg-brass/20'>
+          <div
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => {
+              e.preventDefault()
+              const file = e.dataTransfer.files?.[0]
+              if (file) handleUploadSkinPhoto(file)
+            }}
+            className='flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-line-strong px-3 py-2 text-xs transition hover:border-ink/50 dark:border-line-dark'
+          >
+            <span>Drop or upload your own skin photo:</span>
+            <label className='inline-flex cursor-pointer items-center gap-1 rounded bg-parchment px-2.5 py-1 font-semibold text-ink hover:border-ink/40 dark:bg-[#1c1b18] dark:text-ink-dark'>
               <Upload className='h-3.5 w-3.5 text-brass' /> Upload Arm / Photo
               <input
                 type='file'
@@ -387,10 +408,10 @@ export default function TattooLetteringStudio() {
             type='button'
             disabled={isGeneratingAi || !text.trim()}
             onClick={handleAiRealismTryOn}
-            className='flex w-full items-center justify-center gap-2 rounded-xl bg-brass px-4 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-brass/90 disabled:opacity-50'
+            className='flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-[#FAF8F4] shadow transition hover:bg-[#2b2926] active:scale-[0.98] disabled:opacity-50 dark:bg-[#f3f0ea] dark:text-[#151412]'
           >
-            <Sparkles className='h-4 w-4' />
-            {isGeneratingAi ? 'Blending on Skin...' : `AI Photorealistic Skin Try-On (${AI_CREDIT_COSTS.tattooPreview} Credits)`}
+            <Sparkles className='h-4 w-4 text-brass' />
+            {isGeneratingAi ? 'Blending on Skin...' : `AI Photorealistic Skin Try-On (${AI_CREDIT_COSTS.tattooPreview} Credit)`}
           </button>
         </div>
 

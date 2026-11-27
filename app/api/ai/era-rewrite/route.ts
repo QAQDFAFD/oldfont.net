@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { attachQuotaCookie, enforceAiGuard } from '@/lib/ai-guard'
 import { callDeepSeekChat } from '@/lib/deepseek'
 import { ERA_REWRITE_OPTIONS, rewriteForEraFallback, type EraStyleId } from '@/lib/era-rewriter'
 
 export async function POST(request: NextRequest) {
+  const guard = enforceAiGuard(request, 'eraRewrite')
+  if (!guard.ok) {
+    return NextResponse.json(
+      { error: guard.error, code: guard.code, remainingToday: guard.remainingToday },
+      { status: guard.status }
+    )
+  }
+
   try {
     const body = (await request.json()) as { text?: string; era?: EraStyleId }
     const text = (body.text || '').trim().slice(0, 300)
@@ -28,13 +37,17 @@ export async function POST(request: NextRequest) {
     })
 
     if (deepseekOutput) {
-      return NextResponse.json({
-        mode: 'ai',
-        provider: 'deepseek',
-        era,
-        recommendedFontId: eraMeta.recommendedFontId,
-        rewritten: deepseekOutput.replace(/^["“]|["”]$/g, '').trim()
-      })
+      return attachQuotaCookie(
+        NextResponse.json({
+          mode: 'ai',
+          provider: 'deepseek',
+          era,
+          recommendedFontId: eraMeta.recommendedFontId,
+          rewritten: deepseekOutput.replace(/^["“]|["”]$/g, '').trim(),
+          remainingToday: guard.remainingToday
+        }),
+        guard
+      )
     }
 
     const geminiKey = process.env.GEMINI_API_KEY?.trim()
@@ -58,13 +71,17 @@ export async function POST(request: NextRequest) {
           }
           const rewritten = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
           if (rewritten) {
-            return NextResponse.json({
-              mode: 'ai',
-              provider: 'gemini',
-              era,
-              recommendedFontId: eraMeta.recommendedFontId,
-              rewritten
-            })
+            return attachQuotaCookie(
+              NextResponse.json({
+                mode: 'ai',
+                provider: 'gemini',
+                era,
+                recommendedFontId: eraMeta.recommendedFontId,
+                rewritten,
+                remainingToday: guard.remainingToday
+              }),
+              guard
+            )
           }
         }
       } catch (err) {
@@ -92,13 +109,17 @@ export async function POST(request: NextRequest) {
           }
           const rewritten = data.choices?.[0]?.message?.content?.trim()
           if (rewritten) {
-            return NextResponse.json({
-              mode: 'ai',
-              provider: 'openai',
-              era,
-              recommendedFontId: eraMeta.recommendedFontId,
-              rewritten
-            })
+            return attachQuotaCookie(
+              NextResponse.json({
+                mode: 'ai',
+                provider: 'openai',
+                era,
+                recommendedFontId: eraMeta.recommendedFontId,
+                rewritten,
+                remainingToday: guard.remainingToday
+              }),
+              guard
+            )
           }
         }
       } catch (err) {
@@ -106,13 +127,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
-      mode: 'curated',
-      provider: 'oldfont-era-engine',
-      era,
-      recommendedFontId: eraMeta.recommendedFontId,
-      rewritten: rewriteForEraFallback(text, era)
-    })
+    return attachQuotaCookie(
+      NextResponse.json({
+        mode: 'curated',
+        provider: 'oldfont-era-engine',
+        era,
+        recommendedFontId: eraMeta.recommendedFontId,
+        rewritten: rewriteForEraFallback(text, era),
+        remainingToday: guard.remainingToday
+      }),
+      guard
+    )
   } catch (error) {
     console.error('Era rewrite error:', error)
     return NextResponse.json({ error: 'Era rewrite failed.' }, { status: 500 })

@@ -1,21 +1,31 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'OldFont.net - Old Font Generator',
+    name: 'OldFont.net - Old Font Generator & AI Typography Studio',
     short_name: 'OldFont',
-    description: 'Free online old font generator with 10+ fonts. Create old English, gothic, vintage, and typewriter text.',
+    description:
+      'Copy & paste 18 vintage Unicode styles, preview 50+ historical fonts, try tattoos on skin, and export 4K PNG or Vector SVG.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#faf8f3',
-    theme_color: '#b8860b',
+    background_color: '#faf8f4',
+    theme_color: '#151412',
     icons: [
       {
-        src: '/og/og-image.png',
-        sizes: '1200x630',
-        type: 'image/png',
+        src: '/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png'
       },
-    ],
+      {
+        src: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png'
+      },
+      {
+        src: '/logo-icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml'
+      }
+    ]
   }
 }
-

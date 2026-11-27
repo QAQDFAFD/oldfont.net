@@ -17,7 +17,7 @@ const faqs = [
   {
     question: 'Do I get free AI credits every day?',
     answer:
-      'Yes. Every visitor starts with 3 free daily AI credits with no sign-up required. Upgrade to the $4.99 Starter Pass or Pro Studio for up to 300–1,200 monthly credits and 4K transparent PNG exports.'
+      'Yes. Sign in free with your email to get 5 free daily AI credits across SVG text effects, era rewrites, tattoo try-on, and font matching. Paid plans with higher monthly limits are launching soon.'
   },
   {
     question: 'Can I use AI-rendered lettering for Etsy, Shopify, or client logos?',

@@ -107,17 +107,17 @@ export default function UnicodeTextTool({
   return (
     <section
       className={clsx(
-        'rounded-xl border border-brass/30 bg-white p-4 text-ink shadow-soft sm:p-6',
-        compact ? 'space-y-3' : 'space-y-4'
+        'rounded-2xl border border-line bg-white p-4 text-ink shadow-soft sm:p-6 dark:border-line-dark dark:bg-paper-dark',
+        compact ? 'space-y-3.5' : 'space-y-5'
       )}
       aria-labelledby={`${inputId}-heading`}
     >
       <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
         <div>
-          <h2 id={`${inputId}-heading`} className='text-xl font-semibold'>
+          <h2 id={`${inputId}-heading`} className='font-display text-xl font-semibold tracking-tight'>
             {heading}
           </h2>
-          <p className='mt-1 text-sm text-gray-600'>{description}</p>
+          <p className='mt-0.5 text-sm text-muted dark:text-muted-dark'>{description}</p>
         </div>
         {(showCategoryFilter || showAllCompact) && (
           <div className='flex flex-wrap gap-1.5'>
@@ -127,10 +127,10 @@ export default function UnicodeTextTool({
                 type='button'
                 onClick={() => setCategory(item.id)}
                 className={clsx(
-                  'rounded-full px-2.5 py-1 text-xs font-medium transition',
+                  'rounded-full px-3 py-1 text-xs font-medium transition',
                   category === item.id
-                    ? 'bg-brass text-white'
-                    : 'border border-brass/30 bg-parchment/50 text-ink hover:border-brass'
+                    ? 'bg-ink text-[#FAF8F4] dark:bg-[#f3f0ea] dark:text-[#151412]'
+                    : 'border border-line-strong bg-parchment text-ink hover:border-ink dark:border-line-dark dark:bg-[#1c1b18]'
                 )}
               >
                 {item.label}
@@ -142,18 +142,18 @@ export default function UnicodeTextTool({
 
       <div className='space-y-2'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
-          <label htmlFor={inputId} className='block text-sm font-medium'>
+          <label htmlFor={inputId} className='block font-mono text-xs font-semibold uppercase tracking-wider text-muted dark:text-muted-dark'>
             Your text
           </label>
           <div className='flex flex-wrap items-center gap-1'>
-            <span className='text-[11px] text-gray-500'>Ornaments:</span>
+            <span className='text-[11px] text-muted'>Ornaments:</span>
             {UNICODE_ORNAMENTS.map(symbol => (
               <button
                 key={symbol}
                 type='button'
                 onClick={() => appendOrnament(symbol)}
                 title={`Add ${symbol}`}
-                className='rounded border border-brass/25 bg-parchment/40 px-1.5 py-0.5 text-xs hover:border-brass hover:bg-brass/10'
+                className='rounded-md border border-line bg-parchment px-2 py-0.5 text-xs transition hover:border-ink dark:border-line-dark dark:bg-[#1c1b18]'
               >
                 {symbol}
               </button>
@@ -172,40 +172,56 @@ export default function UnicodeTextTool({
       </div>
 
       <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-        {results.map(result => (
-          <div
-            key={result.id}
-            className={clsx(
-              'min-w-0 rounded-lg border border-brass/20 bg-parchment/40 p-3',
-              compact ? 'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1' : 'space-y-3'
-            )}
-          >
-            <label htmlFor={`${inputId}-${result.id}`} className={clsx('block text-sm font-semibold', compact && 'col-span-2')}>
-              {result.label}
-            </label>
-            <textarea
-              id={`${inputId}-${result.id}`}
-              readOnly
-              value={result.text}
-              rows={compact ? 1 : 2}
-              aria-label={`${result.label} result`}
-              spellCheck={false}
+        {results.map(result => {
+          const isCopied = currentFeedback?.copiedStyle === result.id
+          return (
+            <div
+              key={result.id}
               className={clsx(
-                'w-full rounded-md border border-brass/20 bg-white text-ink focus-visible:outline-brass',
-                compact ? 'min-h-11 resize-none px-2 py-1 text-xl leading-8' : 'resize-y p-3 text-2xl leading-relaxed'
+                'min-w-0 rounded-xl border p-3 transition-all duration-200',
+                isCopied
+                  ? 'border-brass bg-white shadow-sm dark:border-brass dark:bg-paper-dark'
+                  : 'border-line bg-parchment/70 hover:border-line-strong dark:border-line-dark dark:bg-[#1c1b18]',
+                compact ? 'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2.5 gap-y-1.5' : 'space-y-3'
               )}
-            />
-            <Button
-              type='button'
-              className={clsx('min-h-11', compact ? 'min-w-[4.5rem] !bg-ink !px-2 hover:!bg-ink/90' : 'w-full')}
-              aria-label={currentFeedback?.copiedStyle === result.id ? `Copied! ${result.label}` : `Copy ${result.label}`}
-              disabled={!text.trim() || pending}
-              onClick={() => handleCopy(result.text, result.label, result.id)}
             >
-              {currentFeedback?.copiedStyle === result.id ? 'Copied!' : compact ? 'Copy' : `Copy ${result.label}`}
-            </Button>
-          </div>
-        ))}
+              <label htmlFor={`${inputId}-${result.id}`} className={clsx('block text-xs font-semibold tracking-wide text-muted dark:text-muted-dark', compact && 'col-span-2')}>
+                {result.label}
+              </label>
+              <textarea
+                id={`${inputId}-${result.id}`}
+                readOnly
+                value={result.text}
+                rows={compact ? 1 : 2}
+                aria-label={`${result.label} result`}
+                spellCheck={false}
+                className={clsx(
+                  'w-full rounded-lg border border-line bg-white text-ink focus-visible:outline-brass dark:border-line-dark dark:bg-paper-dark',
+                  compact ? 'min-h-11 resize-none px-2.5 py-1.5 text-xl leading-8' : 'resize-y p-3 text-2xl leading-relaxed'
+                )}
+              />
+              <Button
+                type='button'
+                className={clsx(
+                  'min-h-11 active:scale-[0.97]',
+                  isCopied && '!bg-brass !text-white',
+                  compact ? 'min-w-[4.5rem] !px-2.5' : 'w-full'
+                )}
+                aria-label={isCopied ? `Copied! ${result.label}` : `Copy ${result.label}`}
+                disabled={!text.trim() || pending}
+                onClick={() => handleCopy(result.text, result.label, result.id)}
+              >
+                {isCopied ? (
+                  <span className='animate-pop-check inline-block'>Copied!</span>
+                ) : compact ? (
+                  'Copy'
+                ) : (
+                  `Copy ${result.label}`
+                )}
+              </Button>
+            </div>
+          )
+        })}
       </div>
 
       {compact && !styles && (

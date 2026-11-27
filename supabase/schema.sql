@@ -7,7 +7,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   plan public.plan_tier not null default 'free',
-  credits_balance integer not null default 3,
+  credits_balance integer not null default 5,
   starter_pass_expires_at timestamptz,
   waffo_subscription_id text unique,
   waffo_last_order_id text unique,
@@ -94,7 +94,7 @@ security definer set search_path = ''
 as $$
 begin
   insert into public.profiles (id, email, plan, credits_balance)
-  values (new.id, coalesce(new.email, ''), 'free', 3)
+  values (new.id, coalesce(new.email, ''), 'free', 5)
   on conflict (id) do nothing;
   return new;
 end;

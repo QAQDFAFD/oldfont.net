@@ -159,7 +159,7 @@ export default function FontControls({
       </div>
 
       {/* Studio Tabs */}
-      <div className='mt-3 flex flex-wrap gap-1.5 border-b border-brass/20 pb-2'>
+      <div className='mt-3 flex flex-wrap gap-1.5 border-b border-line pb-2.5 dark:border-line-dark'>
         {[
           { id: 'type', label: '1. Font & Size' },
           { id: 'style', label: '2. Ink, Curve & Effect' },
@@ -169,10 +169,10 @@ export default function FontControls({
             key={tab.id}
             type='button'
             onClick={() => setActiveTab(tab.id as StudioTab)}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.98] ${
               activeTab === tab.id
-                ? 'bg-brass text-white'
-                : 'bg-parchment/60 text-ink hover:bg-brass/15'
+                ? 'bg-ink text-[#FAF8F4] shadow-sm dark:bg-[#f3f0ea] dark:text-[#151412]'
+                : 'bg-parchment text-ink hover:bg-paper-subtle dark:bg-[#1c1b18] dark:text-ink-dark'
             }`}
           >
             {tab.label}
@@ -512,7 +512,7 @@ export default function FontControls({
               type='button'
               onClick={onExport4kPng}
               disabled={isExporting}
-              className='inline-flex items-center justify-center gap-1.5 rounded-md border border-brass bg-amber-50 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-amber-100'
+              className='inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-parchment px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink active:scale-[0.98] dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
             >
               <Crown className='h-3.5 w-3.5 text-brass' />
               <span>{hasProExports ? '4K Transparent PNG' : '4K Transparent (Pro)'}</span>
@@ -522,7 +522,7 @@ export default function FontControls({
               type='button'
               onClick={onExportSvg}
               disabled={isExporting}
-              className='inline-flex items-center justify-center gap-1.5 rounded-md border border-brass bg-amber-50 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-amber-100'
+              className='inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-parchment px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink active:scale-[0.98] dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
             >
               <Sparkles className='h-3.5 w-3.5 text-brass' />
               <span>{hasProExports ? 'Vector SVG' : 'Vector SVG (Pro)'}</span>

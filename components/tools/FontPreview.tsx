@@ -82,19 +82,19 @@ const FontPreview = forwardRef<HTMLDivElement, FontPreviewProps>(
     const useCurvedSvg = curve !== 'straight'
 
     return (
-      <div className='rounded-lg border border-brass/30 bg-white p-3 shadow-soft sm:p-4'>
+      <div className='rounded-2xl border border-line bg-white p-3.5 shadow-soft sm:p-4 dark:border-line-dark dark:bg-paper-dark'>
         <div className='flex items-center justify-between'>
-          <p className='text-xs uppercase tracking-wide text-gray-600'>
+          <p className='font-mono text-[11px] uppercase tracking-[0.12em] text-muted dark:text-muted-dark'>
             Live Studio Preview {transparentBg && !isStencil ? '· Transparent Alpha' : ''}
             {isStencil ? '· Tattoo Thermal Stencil' : ''}
           </p>
-          <p className='text-[10px] text-gray-500'>
+          <p className='font-mono text-[11px] text-muted dark:text-muted-dark'>
             {fontSize}px · {lineHeight.toFixed(1)} {mirror ? '· Mirrored' : ''}
           </p>
         </div>
 
         <div
-          className='mt-2 overflow-hidden rounded-md border border-brass/20'
+          className='mt-2.5 overflow-hidden rounded-xl border border-line dark:border-line-dark'
           style={transparentBg && !isStencil ? CHECKER_STYLE : undefined}
         >
           {frame === 'win95-window' && (

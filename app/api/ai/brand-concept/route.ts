@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { attachQuotaCookie, enforceAiGuard } from '@/lib/ai-guard'
 import { callDeepSeekChat, parseDeepSeekJson } from '@/lib/deepseek'
 import type { FrameMode } from '@/lib/studio-presets'
 
@@ -103,6 +104,14 @@ function isValidHexColor(val: unknown): val is string {
 }
 
 export async function POST(request: NextRequest) {
+  const guard = enforceAiGuard(request, 'brandConcept')
+  if (!guard.ok) {
+    return NextResponse.json(
+      { error: guard.error, code: guard.code, remainingToday: guard.remainingToday },
+      { status: guard.status }
+    )
+  }
+
   try {
     const body = (await request.json()) as { brandName?: string; vibe?: BrandVibe }
     const brandName = (body.brandName || '').trim().slice(0, 50)
@@ -135,40 +144,48 @@ Return JSON object with exact keys:
     if (rawAi) {
       const parsed = parseDeepSeekJson<Partial<typeof fallback>>(rawAi)
       if (parsed) {
-        return NextResponse.json({
-          mode: 'ai',
-          provider: 'deepseek',
-          brandName,
-          vibe,
-          fontId:
-            parsed.fontId && ALLOWED_FONT_IDS.has(parsed.fontId) ? parsed.fontId : fallback.fontId,
-          subtitle:
-            typeof parsed.subtitle === 'string' && parsed.subtitle.trim()
-              ? parsed.subtitle.trim().slice(0, 42).toUpperCase()
-              : fallback.subtitle,
-          year:
-            typeof parsed.year === 'string' && parsed.year.trim()
-              ? parsed.year.trim().slice(0, 22).toUpperCase()
-              : fallback.year,
-          bg: isValidHexColor(parsed.bg) ? parsed.bg.trim() : fallback.bg,
-          ink: isValidHexColor(parsed.ink) ? parsed.ink.trim() : fallback.ink,
-          frame:
-            parsed.frame && ALLOWED_FRAMES.has(parsed.frame) ? parsed.frame : fallback.frame,
-          rationale:
-            typeof parsed.rationale === 'string' && parsed.rationale.trim()
-              ? parsed.rationale.trim().slice(0, 220)
-              : fallback.rationale
-        })
+        return attachQuotaCookie(
+          NextResponse.json({
+            mode: 'ai',
+            provider: 'deepseek',
+            brandName,
+            vibe,
+            fontId:
+              parsed.fontId && ALLOWED_FONT_IDS.has(parsed.fontId) ? parsed.fontId : fallback.fontId,
+            subtitle:
+              typeof parsed.subtitle === 'string' && parsed.subtitle.trim()
+                ? parsed.subtitle.trim().slice(0, 42).toUpperCase()
+                : fallback.subtitle,
+            year:
+              typeof parsed.year === 'string' && parsed.year.trim()
+                ? parsed.year.trim().slice(0, 22).toUpperCase()
+                : fallback.year,
+            bg: isValidHexColor(parsed.bg) ? parsed.bg.trim() : fallback.bg,
+            ink: isValidHexColor(parsed.ink) ? parsed.ink.trim() : fallback.ink,
+            frame:
+              parsed.frame && ALLOWED_FRAMES.has(parsed.frame) ? parsed.frame : fallback.frame,
+            rationale:
+              typeof parsed.rationale === 'string' && parsed.rationale.trim()
+                ? parsed.rationale.trim().slice(0, 220)
+                : fallback.rationale,
+            remainingToday: guard.remainingToday
+          }),
+          guard
+        )
       }
     }
 
-    return NextResponse.json({
-      mode: 'curated',
-      provider: 'oldfont-brand-engine',
-      brandName,
-      vibe,
-      ...fallback
-    })
+    return attachQuotaCookie(
+      NextResponse.json({
+        mode: 'curated',
+        provider: 'oldfont-brand-engine',
+        brandName,
+        vibe,
+        ...fallback,
+        remainingToday: guard.remainingToday
+      }),
+      guard
+    )
   } catch (error) {
     console.error('Brand concept error:', error)
     return NextResponse.json({ error: 'Failed to build brand concept.' }, { status: 500 })

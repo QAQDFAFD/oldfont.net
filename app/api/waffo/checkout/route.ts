@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import type { BillingInterval, PlanTier } from '@/lib/billing'
+import {
+  PAYMENTS_PAUSED_NOTICE,
+  PAYMENTS_TEMPORARILY_PAUSED,
+  type BillingInterval,
+  type PlanTier
+} from '@/lib/billing'
 import { SITE_ORIGIN } from '@/lib/site'
 import {
   buildWaffoOrderParams,
@@ -11,6 +16,18 @@ import {
 } from '@/lib/waffo'
 
 export async function POST(request: NextRequest) {
+  if (PAYMENTS_TEMPORARILY_PAUSED) {
+    return NextResponse.json(
+      {
+        configured: false,
+        paused: true,
+        provider: 'waffo',
+        message: PAYMENTS_PAUSED_NOTICE.shortNotice
+      },
+      { status: 503 }
+    )
+  }
+
   try {
     const body = (await request.json()) as {
       planId?: Exclude<PlanTier, 'free'>

@@ -11,7 +11,7 @@ const faqs = [
   {
     question: 'Do I have to pay to copy Old English text or export standard PNGs?',
     answer:
-      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, downloading our 24 hosted TTF files, and exporting standard PNGs remain 100% free with no account required.'
+      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, downloading our 24 hosted TTF files, and exporting standard PNGs remain 100% free with no account required. Plus, you get 5 free daily AI generations with free email sign-in.'
   },
   {
     question: 'What is the difference between the $4.99 Starter Pass and Pro Studio?',
@@ -110,7 +110,7 @@ export default function PricingPage() {
               </tr>
               <tr>
                 <td className='px-4 py-3 font-medium text-ink'>AI Text Effects, Skin Try-On &amp; Font Finder</td>
-                <td className='px-4 py-3'>3 credits / day</td>
+                <td className='px-4 py-3'>5 credits / day (free sign-in)</td>
                 <td className='px-4 py-3'>50 credits (never expire)</td>
                 <td className='px-4 py-3'>300 credits / mo</td>
                 <td className='px-4 py-3'>1,200 credits / mo</td>

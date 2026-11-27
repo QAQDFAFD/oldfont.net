@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { attachQuotaCookie, enforceAiGuard } from '@/lib/ai-guard'
 import { callDeepSeekChat, parseDeepSeekJson } from '@/lib/deepseek'
 
 type DeepSeekTattooAdvice = {
@@ -10,6 +11,14 @@ type DeepSeekTattooAdvice = {
 }
 
 export async function POST(request: NextRequest) {
+  const guard = enforceAiGuard(request, 'tattooPreview')
+  if (!guard.ok) {
+    return NextResponse.json(
+      { error: guard.error, code: guard.code, remainingToday: guard.remainingToday },
+      { status: guard.status }
+    )
+  }
+
   try {
     const body = (await request.json()) as {
       text?: string
@@ -50,14 +59,18 @@ Return JSON with keys:
           typeof parsed.recommendedOpacity === 'number'
             ? Math.max(0.55, Math.min(0.95, Number(parsed.recommendedOpacity.toFixed(2))))
             : undefined
-        return NextResponse.json({
-          mode: 'ai-directed',
-          provider: 'deepseek',
-          guidance: parsed.guidance.trim(),
-          recommendedRotation: rotation,
-          recommendedOpacity: opacity,
-          needleAdvice: parsed.needleAdvice?.trim()
-        })
+        return attachQuotaCookie(
+          NextResponse.json({
+            mode: 'ai-directed',
+            provider: 'deepseek',
+            guidance: parsed.guidance.trim(),
+            recommendedRotation: rotation,
+            recommendedOpacity: opacity,
+            needleAdvice: parsed.needleAdvice?.trim(),
+            remainingToday: guard.remainingToday
+          }),
+          guard
+        )
       }
     }
 
@@ -85,12 +98,16 @@ Return JSON with keys:
             ? `data:image/png;base64,${first.b64_json}`
             : first?.url
           if (imageUrl) {
-            return NextResponse.json({
-              mode: 'ai',
-              provider: 'openai',
-              imageUrl,
-              guidance: `AI skin mockup generated for ${placement} placement.`
-            })
+            return attachQuotaCookie(
+              NextResponse.json({
+                mode: 'ai',
+                provider: 'openai',
+                imageUrl,
+                guidance: `AI skin mockup generated for ${placement} placement.`,
+                remainingToday: guard.remainingToday
+              }),
+              guard
+            )
           }
         }
       } catch (err) {
@@ -98,11 +115,15 @@ Return JSON with keys:
       }
     }
 
-    return NextResponse.json({
-      mode: 'interactive-canvas',
-      provider: 'oldfont-skin-compositor',
-      guidance: `Live interactive ${placement} skin compositor ready — drag, rotate, and adjust ink realism directly on the preview, or export a mirror-flipped thermal stencil.`
-    })
+    return attachQuotaCookie(
+      NextResponse.json({
+        mode: 'interactive-canvas',
+        provider: 'oldfont-skin-compositor',
+        guidance: `Live interactive ${placement} skin compositor ready — drag, rotate, and adjust ink realism directly on the preview, or export a mirror-flipped thermal stencil.`,
+        remainingToday: guard.remainingToday
+      }),
+      guard
+    )
   } catch (error) {
     console.error('Tattoo preview route error:', error)
     return NextResponse.json({ error: 'Tattoo preview request failed.' }, { status: 500 })

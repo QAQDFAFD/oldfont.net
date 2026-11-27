@@ -5,12 +5,14 @@ import {
   canUseProExports,
   FREE_DAILY_CREDITS,
   getPlanById,
+  PAYMENTS_PAUSED_NOTICE,
+  PAYMENTS_TEMPORARILY_PAUSED,
   type BillingInterval,
   type PaywallTrigger,
   type PlanTier
 } from '@/lib/billing'
 import { trackFontEvent } from '@/lib/analytics'
-import { getSupabaseBrowserClient } from '@/lib/supabase'
+import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase'
 
 export type SavedDesign = {
   id: string
@@ -38,12 +40,14 @@ type UserContextValue = {
   waffoConfigured: boolean
   supabaseConfigured: boolean
   isAuthModalOpen: boolean
+  authPromptReason: string | null
   paywallTrigger: PaywallTrigger | null
   openPaywall: (trigger?: PaywallTrigger) => void
   closePaywall: () => void
-  openAuthModal: () => void
+  openAuthModal: (reason?: unknown) => void
   closeAuthModal: () => void
   consumeCredits: (cost: number, reason: string) => boolean
+  setServerQuotaRemaining: (remaining: number) => void
   saveDesign: (design: Omit<SavedDesign, 'id' | 'createdAt'>) => { ok: boolean; error?: string }
   deleteDesign: (id: string) => void
   signInWithEmail: (email: string) => Promise<{ ok: boolean; message: string }>
@@ -53,7 +57,8 @@ type UserContextValue = {
   startCheckout: (planId: Exclude<PlanTier, 'free'>, interval: BillingInterval) => Promise<{ ok: boolean; message?: string }>
 }
 
-const STORAGE_KEY = 'oldfont_studio_state_v1'
+const STORAGE_KEY = 'oldfont_studio_state_v3'
+const LEGACY_STORAGE_KEY = 'oldfont_studio_state_v2'
 const DESIGNS_KEY = 'oldfont_studio_designs_v1'
 
 function todayKey(): string {
@@ -78,12 +83,14 @@ const fallbackContext: UserContextValue = {
   waffoConfigured: false,
   supabaseConfigured: false,
   isAuthModalOpen: false,
+  authPromptReason: null,
   paywallTrigger: null,
   openPaywall: () => {},
   closePaywall: () => {},
   openAuthModal: () => {},
   closeAuthModal: () => {},
   consumeCredits: () => true,
+  setServerQuotaRemaining: () => {},
   saveDesign: () => ({ ok: true }),
   deleteDesign: () => {},
   signInWithEmail: async () => ({ ok: true, message: 'Signed in locally' }),
@@ -101,19 +108,29 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [waffoConfigured, setWaffoConfigured] = useState(false)
   const [supabaseConfigured, setSupabaseConfigured] = useState(false)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  const [authPromptReason, setAuthPromptReason] = useState<string | null>(null)
   const [paywallTrigger, setPaywallTrigger] = useState<PaywallTrigger | null>(null)
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw) as UserState & { creditDate?: string }
-        const isFreeDailyRefresh = parsed.plan === 'free' && parsed.creditDate !== todayKey()
+      const legacyRaw = !raw ? window.localStorage.getItem(LEGACY_STORAGE_KEY) : null
+      const source = raw || legacyRaw
+      if (source) {
+        const parsed = JSON.parse(source) as UserState & { creditDate?: string }
+        const plan = parsed.plan ?? 'free'
+        const isFreeDailyRefresh = plan === 'free' && (parsed.creditDate !== todayKey() || !raw)
+        const baseCredits = parsed.credits ?? FREE_DAILY_CREDITS
         setUser({
           email: parsed.email ?? null,
           userId: parsed.userId ?? null,
-          plan: parsed.plan ?? 'free',
-          credits: isFreeDailyRefresh ? FREE_DAILY_CREDITS : (parsed.credits ?? FREE_DAILY_CREDITS),
+          plan,
+          credits:
+            plan === 'free'
+              ? isFreeDailyRefresh
+                ? FREE_DAILY_CREDITS
+                : Math.min(baseCredits, FREE_DAILY_CREDITS)
+              : baseCredits,
           starterPassExpiresAt: parsed.starterPassExpiresAt ?? null,
           waffoSubscriptionId: parsed.waffoSubscriptionId ?? null,
           demoMode: Boolean(parsed.demoMode)
@@ -134,6 +151,43 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setWaffoConfigured(Boolean(status.waffoConfigured))
         setSupabaseConfigured(Boolean(status.supabaseConfigured))
       })
+      .catch(() => {})
+
+    fetch('/api/auth/session')
+      .then(res => (res.ok ? res.json() : null))
+      .then(
+        (
+          sessionData: {
+            authenticated?: boolean
+            email?: string | null
+            plan?: PlanTier
+            remainingToday?: number
+          } | null
+        ) => {
+          if (!sessionData?.authenticated || !sessionData.email) return
+          setUser(prev => {
+            const next: UserState = {
+              ...prev,
+              email: sessionData.email ?? prev.email,
+              userId: prev.userId || `session-${sessionData.email}`,
+              plan: sessionData.plan || prev.plan,
+              credits:
+                typeof sessionData.remainingToday === 'number'
+                  ? sessionData.remainingToday
+                  : prev.credits
+            }
+            try {
+              window.localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({ ...next, creditDate: todayKey() })
+              )
+            } catch {
+              // Ignore storage quota errors.
+            }
+            return next
+          })
+        }
+      )
       .catch(() => {})
   }, [])
 
@@ -159,30 +213,41 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient()
-    if (!supabase) return
+    if (!isSupabaseConfigured()) return
 
     let active = true
-    supabase.auth.getUser().then(({ data }) => {
+    getSupabaseBrowserClient().then(async supabase => {
+      if (!active || !supabase) return
+      const [{ data }, { data: sessionResult }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.auth.getSession()
+      ])
       if (!active || !data.user) return
       const authUser = data.user
-      supabase
+
+      if (sessionResult.session?.access_token) {
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ supabaseAccessToken: sessionResult.session.access_token })
+        }).catch(() => {})
+      }
+
+      const { data: profile } = await supabase
         .from('profiles')
         .select('plan, credits_balance, starter_pass_expires_at, waffo_subscription_id')
         .eq('id', authUser.id)
         .single()
-        .then(({ data: profile }) => {
-          if (!active) return
-          persistUser({
-            email: authUser.email ?? null,
-            userId: authUser.id,
-            plan: (profile?.plan as PlanTier | undefined) ?? 'free',
-            credits: profile?.credits_balance ?? FREE_DAILY_CREDITS,
-            starterPassExpiresAt: profile?.starter_pass_expires_at ?? null,
-            waffoSubscriptionId: profile?.waffo_subscription_id ?? null,
-            demoMode: false
-          })
-        })
+      if (!active) return
+      persistUser({
+        email: authUser.email ?? null,
+        userId: authUser.id,
+        plan: (profile?.plan as PlanTier | undefined) ?? 'free',
+        credits: profile?.credits_balance ?? FREE_DAILY_CREDITS,
+        starterPassExpiresAt: profile?.starter_pass_expires_at ?? null,
+        waffoSubscriptionId: profile?.waffo_subscription_id ?? null,
+        demoMode: false
+      })
     })
 
     return () => {
@@ -203,11 +268,36 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const closePaywall = useCallback(() => setPaywallTrigger(null), [])
-  const openAuthModal = useCallback(() => setIsAuthModalOpen(true), [])
-  const closeAuthModal = useCallback(() => setIsAuthModalOpen(false), [])
+  const openAuthModal = useCallback((reason?: unknown) => {
+    setAuthPromptReason(typeof reason === 'string' && reason.trim() ? reason.trim() : null)
+    setIsAuthModalOpen(true)
+  }, [])
+  const closeAuthModal = useCallback(() => {
+    setAuthPromptReason(null)
+    setIsAuthModalOpen(false)
+  }, [])
+
+  const setServerQuotaRemaining = useCallback((remaining: number) => {
+    const normalized = Math.max(0, Math.floor(remaining))
+    setUser(prev => {
+      const next = { ...prev, credits: normalized }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...next, creditDate: todayKey() }))
+      } catch {
+        // Ignore storage quota errors.
+      }
+      return next
+    })
+  }, [])
 
   const consumeCredits = useCallback(
     (cost: number, reason: string) => {
+      if (!user.email) {
+        openAuthModal(
+          'Sign in with your email to unlock 5 free daily DeepSeek AI renders (protects our API from automated abuse).'
+        )
+        return false
+      }
       if (user.credits < cost) {
         openPaywall('ai_credits')
         return false
@@ -216,7 +306,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       persistUser({ ...user, credits: user.credits - cost })
       return true
     },
-    [openPaywall, persistUser, user]
+    [openAuthModal, openPaywall, persistUser, user]
   )
 
   const saveDesign = useCallback(
@@ -245,12 +335,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithEmail = useCallback(
     async (email: string) => {
-      const cleanEmail = email.trim()
+      const cleanEmail = email.trim().toLowerCase()
       if (!cleanEmail || !cleanEmail.includes('@')) {
         return { ok: false, message: 'Please enter a valid email address.' }
       }
 
-      const supabase = getSupabaseBrowserClient()
+      const supabase = await getSupabaseBrowserClient()
       if (supabase) {
         const { error } = await supabase.auth.signInWithOtp({
           email: cleanEmail,
@@ -260,21 +350,52 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         return { ok: true, message: 'Magic sign-in link sent! Check your inbox.' }
       }
 
-      persistUser({ ...user, email: cleanEmail, userId: `local-${cleanEmail}` })
-      setIsAuthModalOpen(false)
-      return {
-        ok: true,
-        message: 'Signed in with local workspace session (configure Supabase for cross-device sync).'
+      try {
+        const res = await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: cleanEmail })
+        })
+        const data = (await res.json()) as {
+          ok?: boolean
+          email?: string
+          plan?: PlanTier
+          remainingToday?: number
+          error?: string
+        }
+        if (!res.ok || !data.ok) {
+          return { ok: false, message: data.error || 'Could not sign in.' }
+        }
+        persistUser({
+          ...user,
+          email: data.email || cleanEmail,
+          userId: `session-${data.email || cleanEmail}`,
+          plan: data.plan || user.plan,
+          credits:
+            typeof data.remainingToday === 'number' ? data.remainingToday : FREE_DAILY_CREDITS
+        })
+        setAuthPromptReason(null)
+        setIsAuthModalOpen(false)
+        return {
+          ok: true,
+          message: `Signed in! ${
+            typeof data.remainingToday === 'number' ? data.remainingToday : FREE_DAILY_CREDITS
+          } daily AI credits ready.`
+        }
+      } catch (error) {
+        console.error('Sign in failed:', error)
+        return { ok: false, message: 'Network error during sign-in. Please try again.' }
       }
     },
     [persistUser, user]
   )
 
   const signOut = useCallback(async () => {
-    const supabase = getSupabaseBrowserClient()
+    const supabase = await getSupabaseBrowserClient()
     if (supabase) {
       await supabase.auth.signOut().catch(() => {})
     }
+    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {})
     persistUser(DEFAULT_USER)
   }, [persistUser])
 
@@ -307,6 +428,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const startCheckout = useCallback(
     async (planId: Exclude<PlanTier, 'free'>, interval: BillingInterval) => {
+      if (PAYMENTS_TEMPORARILY_PAUSED) {
+        return {
+          ok: false,
+          message: PAYMENTS_PAUSED_NOTICE.shortNotice
+        }
+      }
       trackFontEvent('checkout_start', `${planId}_${interval}`, 'checkout')
       try {
         const response = await fetch('/api/waffo/checkout', {
@@ -355,12 +482,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     waffoConfigured,
     supabaseConfigured,
     isAuthModalOpen,
+    authPromptReason,
     paywallTrigger,
     openPaywall,
     closePaywall,
     openAuthModal,
     closeAuthModal,
     consumeCredits,
+    setServerQuotaRemaining,
     saveDesign,
     deleteDesign,
     signInWithEmail,

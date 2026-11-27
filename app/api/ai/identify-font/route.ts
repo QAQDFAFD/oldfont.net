@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { attachQuotaCookie, enforceAiGuard } from '@/lib/ai-guard'
 import { callDeepSeekChat, parseDeepSeekJson } from '@/lib/deepseek'
 import { heuristicMatchFonts, type MatchedFontResult } from '@/lib/font-matcher'
 
@@ -19,6 +20,14 @@ const VALID_FONT_IDS = new Set([
 ])
 
 export async function POST(request: NextRequest) {
+  const guard = enforceAiGuard(request, 'identifyFont')
+  if (!guard.ok) {
+    return NextResponse.json(
+      { error: guard.error, code: guard.code, remainingToday: guard.remainingToday },
+      { status: guard.status }
+    )
+  }
+
   try {
     const body = (await request.json()) as {
       imageBase64?: string
@@ -64,12 +73,16 @@ export async function POST(request: NextRequest) {
           if (rawJson) {
             const parsed = JSON.parse(rawJson) as { summary?: string; matches?: MatchedFontResult[] }
             if (parsed.matches?.length) {
-              return NextResponse.json({
-                mode: 'ai',
-                provider: 'gemini-vision',
-                summary: parsed.summary || 'AI visual typography analysis complete.',
-                matches: parsed.matches.map(m => ({ ...m, hasLocalTtf: true }))
-              })
+              return attachQuotaCookie(
+                NextResponse.json({
+                  mode: 'ai',
+                  provider: 'gemini-vision',
+                  summary: parsed.summary || 'AI visual typography analysis complete.',
+                  matches: parsed.matches.map(m => ({ ...m, hasLocalTtf: true })),
+                  remainingToday: guard.remainingToday
+                }),
+                guard
+              )
             }
           }
         }
@@ -109,12 +122,16 @@ export async function POST(request: NextRequest) {
           if (raw) {
             const parsed = JSON.parse(raw) as { summary?: string; matches?: MatchedFontResult[] }
             if (parsed.matches?.length) {
-              return NextResponse.json({
-                mode: 'ai',
-                provider: 'openai-vision',
-                summary: parsed.summary || 'AI visual typography analysis complete.',
-                matches: parsed.matches.map(m => ({ ...m, hasLocalTtf: true }))
-              })
+              return attachQuotaCookie(
+                NextResponse.json({
+                  mode: 'ai',
+                  provider: 'openai-vision',
+                  summary: parsed.summary || 'AI visual typography analysis complete.',
+                  matches: parsed.matches.map(m => ({ ...m, hasLocalTtf: true })),
+                  remainingToday: guard.remainingToday
+                }),
+                guard
+              )
             }
           }
         }
@@ -137,27 +154,35 @@ export async function POST(request: NextRequest) {
       const parsed = parseDeepSeekJson<{ summary?: string; matches?: MatchedFontResult[] }>(deepseekRaw)
       const validMatches = (parsed?.matches || []).filter(m => VALID_FONT_IDS.has(m.fontId))
       if (validMatches.length > 0) {
-        return NextResponse.json({
-          mode: 'ai',
-          provider: 'deepseek',
-          summary: parsed?.summary || 'DeepSeek historical typography analysis complete.',
-          matches: validMatches.slice(0, 3).map(m => ({
-            ...m,
-            confidence: Math.max(60, Math.min(98, Math.round(Number(m.confidence) || 85))),
-            hasLocalTtf: true
-          }))
-        })
+        return attachQuotaCookie(
+          NextResponse.json({
+            mode: 'ai',
+            provider: 'deepseek',
+            summary: parsed?.summary || 'DeepSeek historical typography analysis complete.',
+            matches: validMatches.slice(0, 3).map(m => ({
+              ...m,
+              confidence: Math.max(60, Math.min(98, Math.round(Number(m.confidence) || 85))),
+              hasLocalTtf: true
+            })),
+            remainingToday: guard.remainingToday
+          }),
+          guard
+        )
       }
     }
 
     const matches = heuristicMatchFonts(hint, inkDensity)
-    return NextResponse.json({
-      mode: 'heuristic',
-      provider: 'oldfont-stroke-matcher',
-      summary:
-        'Matched using stroke density and style heuristics against OldFont.net’s open-source commercial font library.',
-      matches
-    })
+    return attachQuotaCookie(
+      NextResponse.json({
+        mode: 'heuristic',
+        provider: 'oldfont-stroke-matcher',
+        summary:
+          'Matched using stroke density and style heuristics against OldFont.net’s open-source commercial font library.',
+        matches,
+        remainingToday: guard.remainingToday
+      }),
+      guard
+    )
   } catch (error) {
     console.error('Font identifier error:', error)
     return NextResponse.json({ error: 'Font identification failed.' }, { status: 500 })

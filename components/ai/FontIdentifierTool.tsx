@@ -17,11 +17,12 @@ const SAMPLE_CLUES = [
 ]
 
 export default function FontIdentifierTool() {
-  const { user, consumeCredits } = useUser()
+  const { user, consumeCredits, openAuthModal, openPaywall, setServerQuotaRemaining } = useUser()
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [hint, setHint] = useState('')
   const [sampleText, setSampleText] = useState('Vintage Typography')
   const [loading, setLoading] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
   const [summary, setSummary] = useState<string | null>(null)
   const [matches, setMatches] = useState<MatchedFontResult[]>([])
 
@@ -49,6 +50,18 @@ export default function FontIdentifierTool() {
       const data = (await res.json()) as {
         summary?: string
         matches?: MatchedFontResult[]
+        remainingToday?: number
+        code?: string
+        error?: string
+      }
+      if (typeof data.remainingToday === 'number') {
+        setServerQuotaRemaining(data.remainingToday)
+      }
+      if (!res.ok) {
+        if (res.status === 401) openAuthModal(data.error)
+        else if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') openPaywall('ai_credits')
+        setSummary(data.error || 'Font identification failed.')
+        return
       }
       setSummary(data.summary || null)
       setMatches(data.matches || [])
@@ -59,33 +72,50 @@ export default function FontIdentifierTool() {
   }
 
   return (
-    <section className='space-y-6 rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6'>
-      <div className='flex flex-wrap items-center justify-between gap-2 border-b border-brass/20 pb-4'>
+    <section className='space-y-6 rounded-2xl border border-line bg-white p-5 shadow-soft dark:border-line-dark dark:bg-paper-dark sm:p-6'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4 dark:border-line-dark'>
         <div>
-          <span className='inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass'>
+          <span className='inline-flex items-center gap-1 rounded-full bg-parchment px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brass dark:bg-[#1c1b18]'>
             <Sparkles className='h-3.5 w-3.5' /> AI Visual Font Finder
           </span>
-          <h2 className='mt-1 text-xl font-bold text-ink dark:text-gray-100 sm:text-2xl'>
+          <h2 className='mt-1 text-xl font-bold text-ink dark:text-ink-dark sm:text-2xl'>
             Identify Any Vintage, Gothic or Retro Font from an Image
           </h2>
         </div>
-        <span className='rounded-lg bg-parchment px-3 py-1.5 text-xs font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'>
+        <span className='rounded-lg bg-parchment px-3 py-1.5 text-xs font-semibold text-ink dark:bg-[#1c1b18] dark:text-ink-dark'>
           Credits: {user.credits} · {AI_CREDIT_COSTS.identifyFont} credit / scan
         </span>
       </div>
 
       <div className='grid gap-6 md:grid-cols-12'>
         <div className='space-y-4 md:col-span-5'>
-          <label className='flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-brass/45 bg-parchment/40 p-5 text-center transition hover:border-brass dark:bg-gray-800/50'>
+          <label
+            onDragOver={e => {
+              e.preventDefault()
+              setIsDragging(true)
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={e => {
+              e.preventDefault()
+              setIsDragging(false)
+              const file = e.dataTransfer.files?.[0]
+              if (file) handleFileChange(file)
+            }}
+            className={`flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 text-center transition ${
+              isDragging
+                ? 'border-brass bg-brass/10'
+                : 'border-line-strong bg-parchment/60 hover:border-ink/50 dark:border-line-dark dark:bg-[#1c1b18]'
+            }`}
+          >
             {imagePreview ? (
               <img src={imagePreview} alt='Uploaded font sample' className='max-h-40 rounded object-contain' />
             ) : (
               <>
                 <ImageIcon className='h-9 w-9 text-brass' />
-                <p className='mt-2 text-sm font-semibold text-ink dark:text-gray-100'>
-                  Upload poster, tattoo, or logo image
+                <p className='mt-2 text-sm font-semibold text-ink dark:text-ink-dark'>
+                  Drop or click to upload poster, tattoo, or logo
                 </p>
-                <p className='mt-1 text-xs text-gray-500'>PNG, JPG or WEBP up to 5MB</p>
+                <p className='mt-1 text-xs text-muted dark:text-muted-dark'>PNG, JPG or WEBP up to 5MB</p>
               </>
             )}
             <input
@@ -100,7 +130,7 @@ export default function FontIdentifierTool() {
           </label>
 
           <div>
-            <label htmlFor='font-finder-hint' className='block text-xs font-semibold text-gray-600 dark:text-gray-300'>
+            <label htmlFor='font-finder-hint' className='block text-xs font-semibold text-muted dark:text-muted-dark'>
               Style Clues (optional — improves matching accuracy)
             </label>
             <input
@@ -109,7 +139,7 @@ export default function FontIdentifierTool() {
               value={hint}
               onChange={e => setHint(e.target.value)}
               placeholder='e.g. Old English tattoo, 1920s serif, typewriter...'
-              className='mt-1 w-full rounded-lg border border-brass/30 bg-white px-3 py-2 text-sm text-ink dark:bg-gray-800 dark:text-gray-100'
+              className='mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
             />
           </div>
 
@@ -122,7 +152,7 @@ export default function FontIdentifierTool() {
                   setHint(item.hint)
                   runIdentify(item.hint)
                 }}
-                className='rounded-full border border-brass/30 bg-parchment/50 px-2.5 py-1 text-[11px] font-medium text-ink hover:border-brass dark:bg-gray-800 dark:text-gray-200'
+                className='rounded-full border border-line bg-parchment px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-ink/50 dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
               >
                 Try: {item.label}
               </button>
@@ -133,7 +163,7 @@ export default function FontIdentifierTool() {
             type='button'
             disabled={loading}
             onClick={() => runIdentify()}
-            className='flex w-full items-center justify-center gap-2 rounded-xl bg-brass px-5 py-3 text-sm font-semibold text-white hover:bg-brass/90 disabled:opacity-50'
+            className='flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-[#FAF8F4] shadow-sm transition hover:bg-[#2b2926] active:scale-[0.98] disabled:opacity-50 dark:bg-[#f3f0ea] dark:text-[#151412]'
           >
             <Search className='h-4 w-4' />
             {loading ? 'Analyzing Letterforms...' : 'Identify Font & Free Alternatives'}

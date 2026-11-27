@@ -8,6 +8,7 @@ import type { Route } from 'next'
 import Container from './Container'
 import { useTheme } from '@/components/providers/ThemeProvider'
 import { useUser } from '@/components/providers/UserProvider'
+import { PAYMENTS_TEMPORARILY_PAUSED } from '@/lib/billing'
 
 type NavItem = {
   href: Route
@@ -43,12 +44,12 @@ export default function SiteHeader() {
   const { user, isPro, openAuthModal, openPaywall } = useUser()
 
   return (
-    <header className='sticky top-0 z-30 border-b border-brass/30 bg-white/95 backdrop-blur dark:border-gray-700 dark:bg-gray-900/95'>
+    <header className='sticky top-0 z-30 border-b border-line bg-[#faf8f4]/90 backdrop-blur-md dark:border-line-dark dark:bg-[#111110]/90'>
       <Container>
         <div className='flex items-center justify-between gap-2 py-3'>
-          <Link href='/' className='flex shrink-0 items-center gap-2'>
-            <img src='/logo-icon.svg' alt='OldFont.net Logo' className='h-8 w-8 md:h-9 md:w-9' />
-            <span className='text-lg font-semibold tracking-tight text-ink md:text-xl dark:text-gray-100'>
+          <Link href='/' className='flex shrink-0 items-center gap-2.5'>
+            <img src='/logo-icon.svg' alt='OldFont.net Logo' className='h-8 w-8 rounded-lg shadow-sm md:h-9 md:w-9' />
+            <span className='font-display text-lg font-semibold tracking-tight text-ink md:text-xl dark:text-ink-dark'>
               OldFont<span className='text-brass'>.net</span>
             </span>
           </Link>
@@ -64,13 +65,13 @@ export default function SiteHeader() {
                 type='button'
                 onClick={() => setGeneratorsOpen(prev => !prev)}
                 aria-expanded={generatorsOpen}
-                className='inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-parchment dark:text-gray-200 dark:hover:bg-gray-800'
+                className='inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-subtle dark:text-gray-200 dark:hover:bg-[#1c1b18]'
               >
                 <span>Generators</span>
-                <ChevronDown className='h-4 w-4 text-brass' />
+                <ChevronDown className='h-3.5 w-3.5 text-muted' />
               </button>
               {generatorsOpen && (
-                <div className='absolute left-0 top-full w-64 rounded-xl border border-brass/30 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900'>
+                <div className='absolute left-0 top-full w-64 rounded-xl border border-line-strong bg-white p-2 shadow-xl dark:border-line-dark dark:bg-paper-dark'>
                   {generatorLinks.map(item => (
                     <Link
                       key={item.href}
@@ -78,13 +79,13 @@ export default function SiteHeader() {
                       onClick={() => setGeneratorsOpen(false)}
                       className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
                         pathname === item.href
-                          ? 'bg-parchment font-semibold text-brass dark:bg-gray-800'
-                          : 'text-ink hover:bg-parchment/60 dark:text-gray-200 dark:hover:bg-gray-800'
+                          ? 'bg-paper-subtle font-semibold text-brass dark:bg-[#1c1b18]'
+                          : 'text-ink hover:bg-paper-subtle dark:text-gray-200 dark:hover:bg-[#1c1b18]'
                       }`}
                     >
                       <span>{item.label}</span>
                       {item.badge && (
-                        <span className='rounded-full bg-brass/15 px-2 py-0.5 text-[10px] font-semibold text-brass'>
+                        <span className='rounded-full bg-brass/10 px-2 py-0.5 text-[10px] font-semibold text-brass'>
                           {item.badge}
                         </span>
                       )}
@@ -100,13 +101,13 @@ export default function SiteHeader() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-parchment dark:hover:bg-gray-800 ${
-                    isActive ? 'text-brass dark:text-amber-400' : 'text-ink dark:text-gray-200'
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-paper-subtle dark:hover:bg-[#1c1b18] ${
+                    isActive ? 'text-brass' : 'text-ink dark:text-gray-200'
                   }`}
                 >
                   <span>{link.label}</span>
                   {link.badge && (
-                    <span className='rounded bg-brass/15 px-1.5 py-0.5 text-[10px] font-bold text-brass'>
+                    <span className='rounded bg-brass/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-brass'>
                       {link.badge}
                     </span>
                   )}
@@ -116,10 +117,10 @@ export default function SiteHeader() {
           </nav>
 
           {/* Right Controls: Credits / Pro / Auth / Theme */}
-          <div className='flex items-center gap-1.5'>
+          <div className='flex items-center gap-2'>
             <Link
               href='/account'
-              className='hidden items-center gap-1 rounded-lg border border-brass/30 bg-parchment/60 px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brass sm:inline-flex dark:bg-gray-800 dark:text-gray-200'
+              className='hidden items-center gap-1.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-ink sm:inline-flex dark:border-line-dark dark:bg-paper-dark dark:text-ink-dark'
               title='AI Credits & Studio Account'
             >
               <Sparkles className='h-3.5 w-3.5 text-brass' />
@@ -129,19 +130,24 @@ export default function SiteHeader() {
             {isPro ? (
               <Link
                 href='/account'
-                className='hidden items-center gap-1 rounded-lg bg-brass px-2.5 py-1.5 text-xs font-semibold text-white sm:inline-flex'
+                className='hidden items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] sm:inline-flex dark:bg-[#f3f0ea] dark:text-[#151412]'
               >
-                <Crown className='h-3.5 w-3.5' />
+                <Crown className='h-3.5 w-3.5 text-brass' />
                 <span>{user.plan.toUpperCase()}</span>
               </Link>
             ) : (
               <button
                 type='button'
                 onClick={() => openPaywall('general')}
-                className='hidden items-center gap-1 rounded-lg bg-brass px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-brass/90 sm:inline-flex'
+                title={
+                  PAYMENTS_TEMPORARILY_PAUSED
+                    ? 'Paid plans launching soon — enjoy 5 free AI generations daily'
+                    : undefined
+                }
+                className='hidden items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] shadow-sm transition hover:bg-[#2b2926] sm:inline-flex dark:bg-[#f3f0ea] dark:text-[#151412] dark:hover:bg-white'
               >
-                <Crown className='h-3.5 w-3.5' />
-                <span>Go Pro</span>
+                <Crown className='h-3.5 w-3.5 text-brass' />
+                <span>{PAYMENTS_TEMPORARILY_PAUSED ? 'Pro · Soon' : 'Go Pro'}</span>
               </button>
             )}
 

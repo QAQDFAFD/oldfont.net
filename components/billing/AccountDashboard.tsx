@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { CreditCard, Crown, FileCheck2, LogOut, Sparkles, Trash2 } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
+import { PAYMENTS_TEMPORARILY_PAUSED } from '@/lib/billing'
 import { downloadLicenseCertificate } from '@/lib/license-certificate'
 
 export default function AccountDashboard() {
@@ -71,13 +72,20 @@ export default function AccountDashboard() {
           </p>
           <div className='mt-3 flex flex-wrap gap-2'>
             {!hasProExports ? (
-              <button
-                type='button'
-                onClick={() => openPaywall('general')}
-                className='rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white dark:bg-brass'
-              >
-                Upgrade to Pro
-              </button>
+              <div className='space-y-1.5'>
+                <button
+                  type='button'
+                  onClick={() => openPaywall('general')}
+                  className='rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white dark:bg-brass'
+                >
+                  {PAYMENTS_TEMPORARILY_PAUSED ? 'Subscriptions Coming Soon' : 'Upgrade to Pro'}
+                </button>
+                {PAYMENTS_TEMPORARILY_PAUSED && (
+                  <p className='text-[11px] text-gray-500 dark:text-gray-400'>
+                    Paid billing is temporarily paused · Enjoy 5 free AI credits daily.
+                  </p>
+                )}
+              </div>
             ) : waffoConfigured && user.waffoSubscriptionId ? (
               <button
                 type='button'
@@ -95,7 +103,7 @@ export default function AccountDashboard() {
                 Switch Back to Free
               </button>
             )}
-            {!waffoConfigured && !hasProExports && (
+            {!PAYMENTS_TEMPORARILY_PAUSED && !waffoConfigured && !hasProExports && (
               <button
                 type='button'
                 onClick={() => activateDemoPro('pro')}

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { canUseProExports, getPlanById, PRICING_PLANS } from './billing'
+import { AI_CREDIT_COSTS, canUseProExports, FREE_DAILY_CREDITS, getPlanById, PRICING_PLANS } from './billing'
 
 describe('billing tiers and entitlements', () => {
-  it('exposes all 4 pricing tiers and evaluates Pro export entitlements accurately', () => {
+  it('exposes all 4 pricing tiers and daily free quota of 5', () => {
     expect(PRICING_PLANS.map(p => p.id)).toEqual(['free', 'starter', 'pro', 'studio'])
+    expect(FREE_DAILY_CREDITS).toBe(5)
+    expect(getPlanById('free').creditsPerCycle).toBe(5)
+    expect(Math.max(...Object.values(AI_CREDIT_COSTS))).toBe(1)
     expect(getPlanById('pro').monthlyPriceUsd).toBe(9.99)
     expect(canUseProExports('free')).toBe(false)
     expect(canUseProExports('pro')).toBe(true)

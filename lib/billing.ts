@@ -27,11 +27,22 @@ export type PricingPlan = {
   ctaLabel: string
 }
 
-export const FREE_DAILY_CREDITS = 3
+export const FREE_DAILY_CREDITS = 5
+
+export const PAYMENTS_TEMPORARILY_PAUSED = true
+
+export const PAYMENTS_PAUSED_NOTICE = {
+  badge: 'Subscriptions Launching Soon',
+  title: 'Paid plans are temporarily unavailable while we finalize billing',
+  body: 'Checkout is currently paused—no charges are active yet. Sign in free with your email to enjoy 5 free AI generations every day, plus unlimited Unicode copy & paste, 50+ vintage fonts, standard PNG exports, and 24 TTF downloads. Full subscription plans will launch soon.',
+  shortNotice:
+    'Paid checkout is temporarily unavailable while we finalize our subscription service. Enjoy 5 free AI generations every day with free email sign-in—paid plans are launching soon.',
+  ctaLabel: 'Coming Soon · Billing Paused'
+} as const
 
 export const AI_CREDIT_COSTS = {
-  textEffect: 2,
-  tattooPreview: 2,
+  textEffect: 1,
+  tattooPreview: 1,
   identifyFont: 1,
   eraRewrite: 1,
   brandConcept: 1
@@ -41,17 +52,17 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'free',
     name: 'Free',
-    tagline: 'Instant copy & paste plus standard web previews',
+    tagline: 'Instant copy & paste, standard PNGs & 5 daily AI tries',
     monthlyPriceUsd: 0,
     yearlyPriceUsd: 0,
-    creditsLabel: '3 AI credits / day',
-    creditsPerCycle: 3,
+    creditsLabel: '5 AI credits / day (sign-in)',
+    creditsPerCycle: 5,
     highlights: [
       'Unlimited Unicode copy & paste (18 vintage & ornate styles)',
       '50+ vintage, gothic & typewriter web fonts',
       'Standard PNG exports (2x preview resolution)',
-      '3 daily AI credits (text effects, tattoo try-on, font finder)',
-      'Direct TTF downloads with license notes'
+      '5 daily AI tries after free email sign-in (SVG art, tattoo try-on, font finder)',
+      '24 direct TTF downloads with license notes'
     ],
     ctaLabel: 'Current Free Plan'
   },
