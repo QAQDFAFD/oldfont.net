@@ -1,5 +1,20 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
+import { Bookmark, Crown, FileCheck2, Sparkles, Upload } from 'lucide-react'
 import type { FontOption } from '@/lib/fonts'
+import {
+  CURVE_OPTIONS,
+  EFFECT_OPTIONS,
+  FONT_CATEGORIES_BY_ID,
+  FRAME_OPTIONS,
+  INK_PRESETS,
+  SURFACE_PRESETS,
+  type CurveMode,
+  type FontCategory,
+  type FrameMode,
+  type InkPresetId,
+  type SurfacePresetId,
+  type TextEffectMode
+} from '@/lib/studio-presets'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
@@ -15,10 +30,28 @@ export type FontControlsProps = {
   setFontSize: Dispatch<SetStateAction<number>>
   lineHeight: number
   setLineHeight: Dispatch<SetStateAction<number>>
+  letterSpacing: number
+  setLetterSpacing: Dispatch<SetStateAction<number>>
   exportBackgroundColor: string
   setExportBackgroundColor: Dispatch<SetStateAction<string>>
   exportPadding: number
   setExportPadding: Dispatch<SetStateAction<number>>
+  transparentBg: boolean
+  setTransparentBg: Dispatch<SetStateAction<boolean>>
+  surfacePreset: SurfacePresetId
+  onSelectSurface: (id: SurfacePresetId) => void
+  inkPreset: InkPresetId
+  onSelectInkPreset: (id: InkPresetId) => void
+  customInkColor: string
+  setCustomInkColor: Dispatch<SetStateAction<string>>
+  curve: CurveMode
+  setCurve: Dispatch<SetStateAction<CurveMode>>
+  frame: FrameMode
+  setFrame: Dispatch<SetStateAction<FrameMode>>
+  effect: TextEffectMode
+  setEffect: Dispatch<SetStateAction<TextEffectMode>>
+  mirror: boolean
+  setMirror: Dispatch<SetStateAction<boolean>>
   copySuccess: boolean
   isCopying: boolean
   primaryKeyword: string
@@ -27,10 +60,21 @@ export type FontControlsProps = {
   pageDescription: string
   onCopyHtml: () => Promise<void>
   onExportPng: () => void
+  onExport4kPng: () => void
+  onExportSvg: () => void
+  onExportStencil: () => void
+  onSaveDesign: () => void
+  onDownloadLicense: () => void
+  onUploadCustomFont: (file: File) => void
   isExporting: boolean
+  hasProExports: boolean
   selectedFont: FontOption
   availableFonts: FontOption[]
+  statusNote: string | null
+  showTattooControls?: boolean
 }
+
+type StudioTab = 'type' | 'style' | 'surface'
 
 export default function FontControls({
   text,
@@ -42,10 +86,28 @@ export default function FontControls({
   setFontSize,
   lineHeight,
   setLineHeight,
+  letterSpacing,
+  setLetterSpacing,
   exportBackgroundColor,
   setExportBackgroundColor,
   exportPadding,
   setExportPadding,
+  transparentBg,
+  setTransparentBg,
+  surfacePreset,
+  onSelectSurface,
+  inkPreset,
+  onSelectInkPreset,
+  customInkColor,
+  setCustomInkColor,
+  curve,
+  setCurve,
+  frame,
+  setFrame,
+  effect,
+  setEffect,
+  mirror,
+  setMirror,
   copySuccess,
   isCopying,
   primaryKeyword,
@@ -53,31 +115,39 @@ export default function FontControls({
   pageDescription,
   onCopyHtml,
   onExportPng,
+  onExport4kPng,
+  onExportSvg,
+  onExportStencil,
+  onSaveDesign,
+  onDownloadLicense,
+  onUploadCustomFont,
   isExporting,
+  hasProExports,
   selectedFont,
-  availableFonts
+  availableFonts,
+  statusNote,
+  showTattooControls = false
 }: FontControlsProps) {
-  const handleFontSizeChange = (value: string) => {
-    const nextSize = Number(value)
-    if (Number.isNaN(nextSize)) return
-    setFontSize(nextSize)
-  }
+  const [activeTab, setActiveTab] = useState<StudioTab>('type')
+  const [fontCategory, setFontCategory] = useState<FontCategory>('all')
 
-  const handleLineHeightChange = (value: string) => {
-    const nextLineHeight = Number(value)
-    if (Number.isNaN(nextLineHeight)) return
-    setLineHeight(nextLineHeight)
-  }
+  const filteredFonts = availableFonts.filter(font => {
+    if (fontCategory === 'all') return true
+    if (font.id === fontId) return true
+    const cats = FONT_CATEGORIES_BY_ID[font.id] ?? ['vintage']
+    return cats.includes(fontCategory)
+  })
 
-  const handlePaddingChange = (value: string) => {
-    const nextPadding = Number(value)
-    if (Number.isNaN(nextPadding)) return
-    setExportPadding(nextPadding)
+  const handleNumber = (value: string, setter: (num: number) => void) => {
+    const parsed = Number(value)
+    if (!Number.isNaN(parsed)) setter(parsed)
   }
 
   return (
-    <fieldset disabled={isExporting || isCopying} className='min-w-0 rounded-lg border border-brass/30 bg-white p-3 shadow-soft sm:p-4'>
-      {/* Header - 移动端优化 */}
+    <fieldset
+      disabled={isExporting || isCopying}
+      className='min-w-0 rounded-lg border border-brass/30 bg-white p-3 shadow-soft sm:p-4'
+    >
       <div className='flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4'>
         <div className='min-w-0 flex-1'>
           <p className='text-sm font-semibold text-ink'>{pageTitle}</p>
@@ -86,6 +156,28 @@ export default function FontControls({
         <span className='hidden rounded-full bg-parchment px-3 py-1 text-[11px] uppercase tracking-wide text-gray-600 sm:inline-block'>
           {primaryKeyword}
         </span>
+      </div>
+
+      {/* Studio Tabs */}
+      <div className='mt-3 flex flex-wrap gap-1.5 border-b border-brass/20 pb-2'>
+        {[
+          { id: 'type', label: '1. Font & Size' },
+          { id: 'style', label: '2. Ink, Curve & Effect' },
+          { id: 'surface', label: '3. Paper & Frame' }
+        ].map(tab => (
+          <button
+            key={tab.id}
+            type='button'
+            onClick={() => setActiveTab(tab.id as StudioTab)}
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              activeTab === tab.id
+                ? 'bg-brass text-white'
+                : 'bg-parchment/60 text-ink hover:bg-brass/15'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div className='mt-4 space-y-4'>
@@ -99,154 +191,408 @@ export default function FontControls({
             value={text}
             maxLength={maxTextLength}
             onChange={event => setText(event.target.value)}
-            rows={3}
+            rows={2}
             className='text-base'
           />
         </div>
 
-        {/* 字体选择和大小 - 移动端堆叠 */}
-        <div className='grid gap-3 sm:grid-cols-2 sm:gap-4'>
-          <div className='space-y-2'>
-            <label className='block text-sm font-medium text-ink' htmlFor='font-select'>
-              Choose font
-            </label>
-            <Select
-              id='font-select'
-              value={fontId}
-              onChange={event => setFontId(event.target.value)}
-              aria-label='Select old font'
-              className='text-base'>
-              {availableFonts.map(option => (
-                <option key={option.id} value={option.id} style={{ fontFamily: option.fontFamily }}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className='space-y-2'>
-            <label className='block text-sm font-medium text-ink' htmlFor='font-size'>
-              Font size (px)
-            </label>
-            <Input
-              id='font-size'
-              type='number'
-              min={12}
-              max={120}
-              value={fontSize}
-              onChange={event => handleFontSizeChange(event.target.value)}
-              className='text-base'
-            />
-          </div>
-        </div>
+        {activeTab === 'type' && (
+          <div className='space-y-4'>
+            {availableFonts.length > 10 && (
+              <div className='flex flex-wrap gap-1'>
+                {(
+                  [
+                    ['all', 'All'],
+                    ['gothic', 'Gothic'],
+                    ['tattoo', 'Tattoo'],
+                    ['vintage', 'Vintage'],
+                    ['calligraphy', 'Script'],
+                    ['typewriter', 'Typewriter'],
+                    ['western', 'Western'],
+                    ['retro', 'Retro']
+                  ] as [FontCategory, string][]
+                ).map(([cat, label]) => (
+                  <button
+                    key={cat}
+                    type='button'
+                    onClick={() => setFontCategory(cat)}
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition ${
+                      fontCategory === cat
+                        ? 'bg-ink text-white'
+                        : 'border border-brass/30 bg-parchment/40 text-ink hover:border-brass'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {/* 行高滑块 */}
-        <div className='space-y-2'>
-          <label className='block text-sm font-medium text-ink' htmlFor='line-height'>
-            Line height
-          </label>
-          <input
-            id='line-height'
-            type='range'
-            min={1}
-            max={2}
-            step={0.05}
-            value={lineHeight}
-            onChange={event => handleLineHeightChange(event.target.value)}
-            className='h-2 w-full cursor-pointer accent-brass'
-          />
-          <p className='text-xs text-gray-600'>Current: {lineHeight.toFixed(2)}</p>
-        </div>
-
-        {/* 导出选项 */}
-        <div className='space-y-3 rounded-md bg-parchment/50 p-3'>
-          <p className='text-sm font-semibold text-ink'>Export Options</p>
-          <div className='grid gap-3 sm:grid-cols-2'>
-            <div className='space-y-1'>
-              <label className='block text-xs font-medium text-ink' htmlFor='bg-color'>
-                Background
-              </label>
-              <div className='flex items-center gap-2'>
-                <input
-                  id='bg-color'
-                  type='color'
-                  value={exportBackgroundColor}
-                  onChange={event => setExportBackgroundColor(event.target.value)}
-                  className='h-8 w-12 cursor-pointer rounded border border-gray-300 p-0.5'
-                />
+            <div className='grid gap-3 sm:grid-cols-2 sm:gap-4'>
+              <div className='space-y-2'>
+                <label className='block text-sm font-medium text-ink' htmlFor='font-select'>
+                  Choose font
+                </label>
+                <Select
+                  id='font-select'
+                  value={fontId}
+                  onChange={event => setFontId(event.target.value)}
+                  aria-label='Select old font'
+                  className='text-base'
+                >
+                  {filteredFonts.map(option => (
+                    <option key={option.id} value={option.id} style={{ fontFamily: option.fontFamily }}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className='space-y-2'>
+                <label className='block text-sm font-medium text-ink' htmlFor='font-size'>
+                  Font size (px)
+                </label>
                 <Input
-                  type='text'
-                  value={exportBackgroundColor}
-                  onChange={event => setExportBackgroundColor(event.target.value)}
-                  className='flex-1 text-xs'
-                  placeholder='#ffffff'
+                  id='font-size'
+                  type='number'
+                  min={12}
+                  max={160}
+                  value={fontSize}
+                  onChange={event => handleNumber(event.target.value, setFontSize)}
+                  className='text-base'
                 />
               </div>
             </div>
-            <div className='space-y-1'>
-              <label className='block text-xs font-medium text-ink' htmlFor='padding'>
-                Padding (px)
+
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='space-y-1'>
+                <label className='block text-xs font-medium text-ink' htmlFor='line-height'>
+                  Line height: {lineHeight.toFixed(2)}
+                </label>
+                <input
+                  id='line-height'
+                  type='range'
+                  min={1}
+                  max={2}
+                  step={0.05}
+                  value={lineHeight}
+                  onChange={event => handleNumber(event.target.value, setLineHeight)}
+                  className='h-2 w-full cursor-pointer accent-brass'
+                />
+              </div>
+              <div className='space-y-1'>
+                <label className='block text-xs font-medium text-ink' htmlFor='letter-spacing'>
+                  Letter spacing: {letterSpacing}px
+                </label>
+                <input
+                  id='letter-spacing'
+                  type='range'
+                  min={-2}
+                  max={18}
+                  step={1}
+                  value={letterSpacing}
+                  onChange={event => handleNumber(event.target.value, setLetterSpacing)}
+                  className='h-2 w-full cursor-pointer accent-brass'
+                />
+              </div>
+            </div>
+
+            <div className='flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-brass/40 bg-parchment/40 px-3 py-2 text-xs'>
+              <span className='text-gray-700'>Have your own .TTF / .OTF font file?</span>
+              <label className='inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-white px-2.5 py-1 font-semibold text-ink shadow-sm hover:bg-brass/10'>
+                <Upload className='h-3.5 w-3.5 text-brass' />
+                Upload Font
+                <input
+                  type='file'
+                  accept='.ttf,.otf,.woff,.woff2'
+                  className='sr-only'
+                  onChange={event => {
+                    const file = event.target.files?.[0]
+                    if (file) onUploadCustomFont(file)
+                  }}
+                />
               </label>
-              <Input
-                id='padding'
-                type='number'
-                min={0}
-                max={100}
-                value={exportPadding}
-                onChange={event => handlePaddingChange(event.target.value)}
-                className='text-xs'
-              />
             </div>
           </div>
-        </div>
+        )}
 
-        {/* 操作按钮 - 移动端优化 */}
-        <div className='space-y-3 relative'>
-          <div className='grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-3'>
+        {activeTab === 'style' && (
+          <div className='space-y-4'>
+            <div className='space-y-1.5'>
+              <p className='text-xs font-semibold text-ink'>Ink &amp; Foil Finish</p>
+              <div className='flex flex-wrap gap-1.5'>
+                {INK_PRESETS.map(preset => (
+                  <button
+                    key={preset.id}
+                    type='button'
+                    onClick={() => onSelectInkPreset(preset.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
+                      inkPreset === preset.id ? 'border-brass bg-brass/15 font-semibold' : 'border-brass/25 bg-white'
+                    }`}
+                  >
+                    <span
+                      className='h-3 w-3 rounded-full border border-black/20'
+                      style={{ backgroundColor: preset.color }}
+                    />
+                    {preset.label}
+                  </button>
+                ))}
+                <label className='inline-flex cursor-pointer items-center gap-1 rounded-md border border-brass/25 bg-white px-2 py-1 text-xs'>
+                  <span>Custom:</span>
+                  <input
+                    type='color'
+                    value={customInkColor}
+                    onChange={event => {
+                      onSelectInkPreset('custom')
+                      setCustomInkColor(event.target.value)
+                    }}
+                    className='h-4 w-5 cursor-pointer border-0 p-0'
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='space-y-1.5'>
+                <label className='block text-xs font-semibold text-ink' htmlFor='curve-select'>
+                  Arc / Layout Path
+                </label>
+                <Select
+                  id='curve-select'
+                  value={curve}
+                  onChange={e => setCurve(e.target.value as CurveMode)}
+                  className='text-xs'
+                >
+                  {CURVE_OPTIONS.map(opt => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className='space-y-1.5'>
+                <label className='block text-xs font-semibold text-ink' htmlFor='effect-select'>
+                  Typography Effect
+                </label>
+                <Select
+                  id='effect-select'
+                  value={effect}
+                  onChange={e => setEffect(e.target.value as TextEffectMode)}
+                  className='text-xs'
+                >
+                  {EFFECT_OPTIONS.map(opt => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            {(showTattooControls || effect === 'tattoo-stencil') && (
+              <label className='flex items-center gap-2 rounded-md border border-brass/30 bg-parchment/40 px-3 py-2 text-xs font-medium text-ink'>
+                <input
+                  type='checkbox'
+                  checked={mirror}
+                  onChange={e => setMirror(e.target.checked)}
+                  className='h-4 w-4 accent-brass'
+                />
+                Mirror flip horizontally (for tattoo thermal transfer paper)
+              </label>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'surface' && (
+          <div className='space-y-4'>
+            <div className='space-y-1.5'>
+              <p className='text-xs font-semibold text-ink'>Surface Preset</p>
+              <div className='flex flex-wrap gap-1.5'>
+                {SURFACE_PRESETS.filter(p => p.id !== 'custom').map(preset => (
+                  <button
+                    key={preset.id}
+                    type='button'
+                    onClick={() => onSelectSurface(preset.id)}
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                      surfacePreset === preset.id ? 'border-brass bg-brass/15 font-semibold' : 'border-brass/25 bg-white'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className='grid gap-3 sm:grid-cols-3'>
+              <div className='space-y-1'>
+                <label className='block text-xs font-medium text-ink' htmlFor='bg-color'>
+                  Background
+                </label>
+                <div className='flex items-center gap-1.5'>
+                  <input
+                    id='bg-color'
+                    type='color'
+                    value={exportBackgroundColor}
+                    onChange={event => {
+                      onSelectSurface('custom')
+                      setExportBackgroundColor(event.target.value)
+                    }}
+                    className='h-8 w-10 cursor-pointer rounded border border-gray-300 p-0.5'
+                  />
+                  <Input
+                    type='text'
+                    value={exportBackgroundColor}
+                    onChange={event => {
+                      onSelectSurface('custom')
+                      setExportBackgroundColor(event.target.value)
+                    }}
+                    className='flex-1 text-xs'
+                    placeholder='#f7f4eb'
+                  />
+                </div>
+              </div>
+              <div className='space-y-1'>
+                <label className='block text-xs font-medium text-ink' htmlFor='padding'>
+                  Padding (px)
+                </label>
+                <Input
+                  id='padding'
+                  type='number'
+                  min={0}
+                  max={100}
+                  value={exportPadding}
+                  onChange={event => handleNumber(event.target.value, setExportPadding)}
+                  className='text-xs'
+                />
+              </div>
+              <div className='space-y-1'>
+                <label className='block text-xs font-medium text-ink' htmlFor='frame-select'>
+                  Frame
+                </label>
+                <Select
+                  id='frame-select'
+                  value={frame}
+                  onChange={e => setFrame(e.target.value as FrameMode)}
+                  className='text-xs'
+                >
+                  {FRAME_OPTIONS.map(opt => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            <label className='flex items-center gap-2 text-xs font-medium text-ink'>
+              <input
+                type='checkbox'
+                checked={transparentBg}
+                onChange={e => setTransparentBg(e.target.checked)}
+                className='h-4 w-4 accent-brass'
+              />
+              Preview with transparent alpha checkerboard (4K export requires Pro / Starter Pass)
+            </label>
+          </div>
+        )}
+
+        {/* Export & Monetization Action Bar */}
+        <div className='space-y-2.5 border-t border-brass/20 pt-3 relative'>
+          <div className='grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-2'>
             <Button
               type='button'
               onClick={onExportPng}
               aria-label='Export as PNG'
               disabled={isExporting}
-              className='w-full justify-center sm:w-auto'>
-              {isExporting ? 'Exporting...' : '📸 Export PNG'}
+              className='w-full justify-center sm:w-auto'
+            >
+              {isExporting ? 'Exporting...' : 'Export PNG (Free)'}
             </Button>
+
+            <button
+              type='button'
+              onClick={onExport4kPng}
+              disabled={isExporting}
+              className='inline-flex items-center justify-center gap-1.5 rounded-md border border-brass bg-amber-50 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-amber-100'
+            >
+              <Crown className='h-3.5 w-3.5 text-brass' />
+              <span>{hasProExports ? '4K Transparent PNG' : '4K Transparent (Pro)'}</span>
+            </button>
+
+            <button
+              type='button'
+              onClick={onExportSvg}
+              disabled={isExporting}
+              className='inline-flex items-center justify-center gap-1.5 rounded-md border border-brass bg-amber-50 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-amber-100'
+            >
+              <Sparkles className='h-3.5 w-3.5 text-brass' />
+              <span>{hasProExports ? 'Vector SVG' : 'Vector SVG (Pro)'}</span>
+            </button>
+
+            {showTattooControls && (
+              <button
+                type='button'
+                onClick={onExportStencil}
+                disabled={isExporting}
+                className='inline-flex items-center justify-center gap-1.5 rounded-md border border-ink/30 bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-parchment'
+              >
+                <span>Tattoo Stencil</span>
+              </button>
+            )}
+
             <button
               type='button'
               onClick={onCopyHtml}
               disabled={isCopying || !text.trim()}
               aria-label='Copy HTML'
-              className='w-full justify-center sm:w-auto inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md border border-brass/50 text-ink transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50'>
-              <span className='flex items-center gap-1'>
-                <span className='text-base'>📋</span>
-                <span>{isCopying ? 'Copying...' : 'Copy HTML'}</span>
-              </span>
+              className='inline-flex items-center justify-center gap-1.5 rounded-md border border-brass/40 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-parchment/50 disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              <span>{isCopying ? 'Copying...' : 'Copy HTML'}</span>
             </button>
           </div>
+
+          <div className='flex flex-wrap items-center gap-3 text-xs'>
+            <button
+              type='button'
+              onClick={onSaveDesign}
+              className='inline-flex items-center gap-1 font-medium text-gray-700 hover:text-brass'
+            >
+              <Bookmark className='h-3.5 w-3.5' /> Save Draft
+            </button>
+            <button
+              type='button'
+              onClick={onDownloadLicense}
+              className='inline-flex items-center gap-1 font-medium text-gray-700 hover:text-brass'
+            >
+              <FileCheck2 className='h-3.5 w-3.5' /> Commercial / POD Certificate
+            </button>
+            <a
+              href={`/ai-font-generator?text=${encodeURIComponent(text.slice(0, 80))}&font=${encodeURIComponent(selectedFont.id)}`}
+              className='inline-flex items-center gap-1 font-semibold text-brass underline underline-offset-4'
+            >
+              <Sparkles className='h-3.5 w-3.5' /> Render AI Gold / Wood / Chrome →
+            </a>
+          </div>
+
           {copySuccess && (
-            <div role='status' className='absolute top-full left-0 right-0 mt-2 flex justify-center animate-fade-in'>
-              <span className='inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700 shadow-sm'>
-                <svg className='w-3.5 h-3.5' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
-                  <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M5 13l4 4L19 7' />
-                </svg>
-                HTML copied!
-              </span>
+            <div role='status' className='inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700'>
+              HTML copied!
             </div>
           )}
-          <p className='text-center text-xs text-gray-600 sm:text-left pt-1'>
-            Export PNG to preserve the font appearance. Copied HTML requires this site’s font stylesheet; it does not embed font files or work as styled text in social apps.
-          </p>
+
+          {statusNote && (
+            <p role='status' className='rounded-md bg-parchment px-3 py-1.5 text-xs font-medium text-ink'>
+              {statusNote}
+            </p>
+          )}
         </div>
 
-        {/* 预览设置信息 */}
         <div className='rounded-md bg-parchment/50 p-3 text-xs text-gray-700'>
           <p className='font-semibold text-ink'>Preview settings</p>
           <p className='break-words'>Font: {selectedFont.label}</p>
           <p>
-            Size: {fontSize}px · Line height: {lineHeight.toFixed(2)}
+            Size: {fontSize}px · Line height: {lineHeight.toFixed(2)} · Spacing: {letterSpacing}px
           </p>
         </div>
-
-
       </div>
     </fieldset>
   )

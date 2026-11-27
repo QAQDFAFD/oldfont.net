@@ -72,9 +72,9 @@ const faqs = [
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Vintage Font Generator – Copy & Paste Text (Free)',
+    title: 'Vintage Font Generator – 1800s Serif, Wedding Cards & Label PNG/SVG',
     description:
-      'Free vintage font generator to copy and paste antique lettering. Style a wedding card, book title, wine label, or shop sign, then export a PNG. No sign-up.',
+      'Style wedding cards, book titles, wine labels & heritage branding in 1800s Playfair, Cormorant, and Garamond fonts. Copy vintage script Unicode or export 4K PNG & Vector SVG.',
     url,
     keywords: [
       'vintage font generator',

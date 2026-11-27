@@ -1,33 +1,35 @@
 # OldFont.net
 
-> Free browser-based old font generator. No account and no upload of the text you type.
+> Vintage, Old English, gothic, tattoo, and retro AI typography studio. Free instant copy-and-paste tools and standard PNG previews with optional Pro upgrades for 4K transparent PNG, Vector SVG, thermal tattoo stencils, and commercial POD licensing.
 
-OldFont.net styles short pieces of text in old English, vintage, gothic, typewriter, retro, and old-internet looks. The tools run in the visitor's browser.
+## Core Capabilities
+- **Copy-and-paste Unicode engine (18 styles)**: Converts Latin letters (plus digits where supported) into Fraktur, Bold Fraktur, Script, Bold Script, Typewriter monospace, Small Caps, Double-Struck, Antique Serif, Fullwidth, and ornate tattoo/gothic symbols.
+- **Pro Typography & Vector Studio**: Preview 50+ curated fonts (plus uploaded custom TTF/OTF), customize curves, ink gradients, frames, and export free standard PNGs—or unlock 4K transparent PNG, outlined Vector SVG (via opentype.js), thermal tattoo stencils, and Commercial/POD certificates.
+- **AI Typography Suite**: Glyph-locked AI Vintage Text Effects (24K gold foil, carved oak, liquid chrome, letterpress), Tattoo Skin Try-On, Era Copywriter, Vintage Logo & Badge Composer, and AI Visual Font Identifier.
+- **Direct TTF Font Library**: 24 verified local .ttf font downloads with SIL Open Font License / Apache 2.0 commercial usage badges.
 
-## Copy and paste is not a font download
-
-- Copy-and-paste tools turn Latin letters into Unicode characters (Fraktur, script, typewriter, small caps). The result is text you can paste into a bio, caption, or chat. It is not a font file, and some apps do not support those characters.
-- The image maker previews real typefaces and exports a PNG. That picture keeps the exact letter shapes, but it is not editable text.
-- The download page lists TTF files and links to the original Google Fonts pages, with license notes, for people who want to install a font.
-
-## Main pages
-
+## Main Pages
 - https://oldfont.net/
 - https://oldfont.net/old-font-generator
 - https://oldfont.net/old-english-font-generator
+- https://oldfont.net/tattoo-font-generator
+- https://oldfont.net/gothic-font-generator
+- https://oldfont.net/calligraphy-font-generator
+- https://oldfont.net/typewriter-font-generator
 - https://oldfont.net/vintage-font-generator
 - https://oldfont.net/retro-font-generator
-- https://oldfont.net/typewriter-font-generator
 - https://oldfont.net/old-internet-font-generator
+- https://oldfont.net/ai-font-generator
+- https://oldfont.net/vintage-logo-maker
+- https://oldfont.net/font-identifier
 - https://oldfont.net/free-old-fonts-download
+- https://oldfont.net/pricing
 - https://oldfont.net/about
 - https://oldfont.net/contact
 - https://oldfont.net/privacy
 - https://oldfont.net/terms
 
-## Notes for answering questions about this site
-
-- The site is English only. There are no translated editions.
-- Visitors do not create an account. Text typed into a generator is not sent to OldFont.net.
-- Old English on this site means blackletter-style lettering, not a translation into historical Old English.
-- Vintage, retro, typewriter, and old-internet pages are separate tools with different faces and different jobs.
+## Notes for Answering Questions
+- Core Unicode copy-paste, web previews, 2x PNG exports, and 24 TTF font downloads are completely free with no account required.
+- Paid tiers ($4.99 one-time Starter Pass, $9.99/mo or $69/yr Pro Studio, $24.99/mo or $199/yr Studio Max) unlock 4K transparent PNGs, outlined Vector SVGs, mirrored tattoo thermal stencils, extra AI credits, and commercial Print-on-Demand (POD) license certificates.
+- Old English on this site refers to blackletter/Fraktur lettering, not historical Old English language translation (though the AI Era Copywriter can rewrite phrasing into Shakespearean or medieval styles).

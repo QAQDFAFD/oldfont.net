@@ -5,8 +5,14 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Button from '@/components/ui/Button'
 import Textarea from '@/components/ui/Textarea'
 import { trackFontEvent } from '@/lib/analytics'
-import { MAX_UNICODE_TEXT_LENGTH, toUnicodeFont, unicodeFontStyles } from '@/lib/unicode-fonts'
-import type { UnicodeFontStyle } from '@/lib/unicode-fonts'
+import {
+  MAX_UNICODE_TEXT_LENGTH,
+  toUnicodeFont,
+  UNICODE_ORNAMENTS,
+  unicodeFontStyles,
+  type UnicodeFontStyle,
+  type UnicodeStyleCategory
+} from '@/lib/unicode-fonts'
 
 type UnicodeTextToolProps = {
   heading?: string
@@ -15,7 +21,17 @@ type UnicodeTextToolProps = {
   styles?: UnicodeFontStyle[]
   compact?: boolean
   sharedText?: { value: string; onChange: (text: string) => void }
+  showCategoryFilter?: boolean
 }
+
+const CATEGORY_LABELS: { id: UnicodeStyleCategory; label: string }[] = [
+  { id: 'all', label: 'All Styles' },
+  { id: 'gothic', label: 'Old English' },
+  { id: 'script', label: 'Script' },
+  { id: 'vintage', label: 'Vintage' },
+  { id: 'retro', label: 'Retro' },
+  { id: 'ornate', label: 'Ornate' }
+]
 
 export default function UnicodeTextTool({
   heading = 'Copy & paste old font text',
@@ -23,13 +39,16 @@ export default function UnicodeTextTool({
   defaultText = 'Old English',
   styles,
   compact = false,
-  sharedText
+  sharedText,
+  showCategoryFilter = false
 }: UnicodeTextToolProps) {
   const inputId = useId()
   const [localText, setLocalText] = useState(defaultText)
   const text = sharedText?.value ?? localText
   const setText = sharedText?.onChange ?? setLocalText
   const [pending, setPending] = useState(false)
+  const [showAllCompact, setShowAllCompact] = useState(false)
+  const [category, setCategory] = useState<UnicodeStyleCategory>('all')
   const [feedback, setFeedback] = useState<{ message: string; input: string; copiedStyle?: UnicodeFontStyle } | null>(null)
   const revision = useRef(0)
 
@@ -37,12 +56,20 @@ export default function UnicodeTextTool({
     revision.current += 1
     setFeedback(null)
   }, [text])
+
   const results = useMemo(() => {
-    const visibleStyles = styles
+    let visibleStyles = styles
       ? styles.flatMap(id => unicodeFontStyles.filter(style => style.id === id))
       : unicodeFontStyles
+
+    if (compact && !styles && !showAllCompact) {
+      visibleStyles = visibleStyles.filter(style => style.core)
+    } else if (category !== 'all') {
+      visibleStyles = visibleStyles.filter(style => style.category === category)
+    }
+
     return visibleStyles.map(style => ({ ...style, text: toUnicodeFont(text, style.id) }))
-  }, [styles, text])
+  }, [category, compact, showAllCompact, styles, text])
 
   const handleCopy = useCallback(async (value: string, label: string, style: UnicodeFontStyle) => {
     const currentRevision = revision.current
@@ -67,39 +94,141 @@ export default function UnicodeTextTool({
     }
   }, [inputId, text])
 
+  const appendOrnament = (symbol: string) => {
+    if (symbol === '꧁ ꧂') {
+      setText(`꧁ ${text.trim() || 'OldFont'} ꧂`)
+      return
+    }
+    setText(text ? `${text} ${symbol}` : symbol)
+  }
+
   const currentFeedback = feedback?.input === text ? feedback : null
 
   return (
-    <section className={clsx('rounded-xl border border-brass/30 bg-white p-4 text-ink shadow-soft sm:p-6', compact ? 'space-y-3' : 'space-y-4')} aria-labelledby={`${inputId}-heading`}>
-      <div>
-        <h2 id={`${inputId}-heading`} className='text-xl font-semibold'>{heading}</h2>
-        <p className='mt-1 text-sm text-gray-600'>{description}</p>
+    <section
+      className={clsx(
+        'rounded-xl border border-brass/30 bg-white p-4 text-ink shadow-soft sm:p-6',
+        compact ? 'space-y-3' : 'space-y-4'
+      )}
+      aria-labelledby={`${inputId}-heading`}
+    >
+      <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+        <div>
+          <h2 id={`${inputId}-heading`} className='text-xl font-semibold'>
+            {heading}
+          </h2>
+          <p className='mt-1 text-sm text-gray-600'>{description}</p>
+        </div>
+        {(showCategoryFilter || showAllCompact) && (
+          <div className='flex flex-wrap gap-1.5'>
+            {CATEGORY_LABELS.map(item => (
+              <button
+                key={item.id}
+                type='button'
+                onClick={() => setCategory(item.id)}
+                className={clsx(
+                  'rounded-full px-2.5 py-1 text-xs font-medium transition',
+                  category === item.id
+                    ? 'bg-brass text-white'
+                    : 'border border-brass/30 bg-parchment/50 text-ink hover:border-brass'
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
       <div className='space-y-2'>
-        <label htmlFor={inputId} className='block text-sm font-medium'>Your text</label>
-        <Textarea id={inputId} value={text} rows={compact ? 1 : 2} maxLength={MAX_UNICODE_TEXT_LENGTH} className='text-base'
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <label htmlFor={inputId} className='block text-sm font-medium'>
+            Your text
+          </label>
+          <div className='flex flex-wrap items-center gap-1'>
+            <span className='text-[11px] text-gray-500'>Ornaments:</span>
+            {UNICODE_ORNAMENTS.map(symbol => (
+              <button
+                key={symbol}
+                type='button'
+                onClick={() => appendOrnament(symbol)}
+                title={`Add ${symbol}`}
+                className='rounded border border-brass/25 bg-parchment/40 px-1.5 py-0.5 text-xs hover:border-brass hover:bg-brass/10'
+              >
+                {symbol}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Textarea
+          id={inputId}
+          value={text}
+          rows={compact ? 1 : 2}
+          maxLength={MAX_UNICODE_TEXT_LENGTH}
+          className='text-base'
           onChange={event => setText(event.target.value)}
-          aria-describedby={`${inputId}-help`} />
+          aria-describedby={`${inputId}-help`}
+        />
       </div>
+
       <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
         {results.map(result => (
-          <div key={result.id} className={clsx('min-w-0 rounded-lg border border-brass/20 bg-parchment/40 p-3', compact ? 'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1' : 'space-y-3')}>
-            <label htmlFor={`${inputId}-${result.id}`} className={clsx('block text-sm font-semibold', compact && 'col-span-2')}>{result.label}</label>
-            <textarea id={`${inputId}-${result.id}`} readOnly value={result.text} rows={compact ? 1 : 2}
-              aria-label={`${result.label} result`} spellCheck={false}
-              className={clsx('w-full rounded-md border border-brass/20 bg-white text-ink focus-visible:outline-brass',
-                compact ? 'min-h-11 resize-none px-2 py-1 text-xl leading-8' : 'resize-y p-3 text-2xl leading-relaxed')} />
-            <Button type='button' className={clsx('min-h-11', compact ? 'min-w-[4.5rem] !bg-ink !px-2 hover:!bg-ink/90' : 'w-full')}
-              aria-label={currentFeedback?.copiedStyle === result.id ? `Copied! ${result.label}` : `Copy ${result.label}`} disabled={!text.trim() || pending}
-              onClick={() => handleCopy(result.text, result.label, result.id)}>
+          <div
+            key={result.id}
+            className={clsx(
+              'min-w-0 rounded-lg border border-brass/20 bg-parchment/40 p-3',
+              compact ? 'grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 gap-y-1' : 'space-y-3'
+            )}
+          >
+            <label htmlFor={`${inputId}-${result.id}`} className={clsx('block text-sm font-semibold', compact && 'col-span-2')}>
+              {result.label}
+            </label>
+            <textarea
+              id={`${inputId}-${result.id}`}
+              readOnly
+              value={result.text}
+              rows={compact ? 1 : 2}
+              aria-label={`${result.label} result`}
+              spellCheck={false}
+              className={clsx(
+                'w-full rounded-md border border-brass/20 bg-white text-ink focus-visible:outline-brass',
+                compact ? 'min-h-11 resize-none px-2 py-1 text-xl leading-8' : 'resize-y p-3 text-2xl leading-relaxed'
+              )}
+            />
+            <Button
+              type='button'
+              className={clsx('min-h-11', compact ? 'min-w-[4.5rem] !bg-ink !px-2 hover:!bg-ink/90' : 'w-full')}
+              aria-label={currentFeedback?.copiedStyle === result.id ? `Copied! ${result.label}` : `Copy ${result.label}`}
+              disabled={!text.trim() || pending}
+              onClick={() => handleCopy(result.text, result.label, result.id)}
+            >
               {currentFeedback?.copiedStyle === result.id ? 'Copied!' : compact ? 'Copy' : `Copy ${result.label}`}
             </Button>
           </div>
         ))}
       </div>
-      <p role='status' aria-live='polite' className={clsx('text-sm text-ink', currentFeedback ? 'min-h-5' : 'sr-only')}>{currentFeedback?.message}</p>
+
+      {compact && !styles && (
+        <div className='flex flex-wrap items-center justify-between gap-2 pt-1 text-xs'>
+          <button
+            type='button'
+            onClick={() => {
+              setShowAllCompact(prev => !prev)
+              setCategory('all')
+            }}
+            className='font-semibold text-brass underline underline-offset-4'
+          >
+            {showAllCompact ? 'Show core 6 styles ↑' : `Show all ${unicodeFontStyles.length} vintage & ornate styles ↓`}
+          </button>
+          <span className='text-gray-500'>Works in Instagram, TikTok, Discord, X &amp; gaming bios</span>
+        </div>
+      )}
+
+      <p role='status' aria-live='polite' className={clsx('text-sm text-ink', currentFeedback ? 'min-h-5' : 'sr-only')}>
+        {currentFeedback?.message}
+      </p>
       <p id={`${inputId}-help`} className='text-xs leading-relaxed text-gray-600'>
-        These are Unicode characters, not downloadable fonts. Only A–Z and a–z change (plus digits in Typewriter); other characters stay unchanged.
+        These are Unicode characters, not downloadable fonts. Only A–Z and a–z change (plus digits in Typewriter, Bold, and Double-Struck); other characters stay unchanged.
         Some apps may show missing symbols or limit usernames. For accessible names and important information, use plain text.
         Maximum {MAX_UNICODE_TEXT_LENGTH.toLocaleString('en-US')} characters.
       </p>

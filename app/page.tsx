@@ -5,9 +5,9 @@ import { applicationSchema, breadcrumbSchema, organizationSchema, websiteSchema,
 import { HOME_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Old Font Generator – Old English Text Copy & Paste + 50 Vintage Fonts' },
+  title: { absolute: 'Old Font Generator – Vintage Text Copy & Paste, Tattoo Fonts & AI Studio' },
   description:
-    'Free old font generator: type once to copy & paste Old English, old letter script and typewriter text, or preview 50+ gothic, vintage and old internet fonts and save a PNG. No sign-up.',
+    'Free old font generator: copy & paste 18 Old English, script & typewriter Unicode styles, preview 50+ vintage fonts, or render AI gold-foil effects, tattoo stencils & Vector SVG.',
   keywords: [
     'old font generator',
     'old fonts online',
@@ -16,29 +16,17 @@ export const metadata: Metadata = {
     'old fonts',
     'old style font generator',
     'old font easy',
-    'old english font generator',
-    'olde english font generator',
     'old timey font generator',
     'vintage font generator',
     'gothic font generator',
     'typewriter font generator',
-    'blackletter font',
-    'medieval font generator',
+    'tattoo font generator',
+    'ai font generator',
     'antique font generator',
     'free font generator',
-    'free old fonts',
     'online font generator',
-    'gothic text generator',
-    'blackletter text generator',
     'vintage text generator',
-    'medieval text generator',
-    'western font generator',
-    'wood type font generator',
     'old font poster maker',
-    'vintage text poster generator',
-    'retro poster maker',
-    'old english poster maker',
-    'gothic poster text',
     'text poster generator'
   ],
   alternates: {
@@ -50,14 +38,14 @@ export const metadata: Metadata = {
     url: HOME_URL,
     siteName: 'OldFont.net',
     locale: 'en_US',
-    title: 'Old Font Generator – Old English Text Copy & Paste',
-    description: 'Copy & paste Old English and vintage text, or preview 50+ old fonts and save a PNG. Free, no sign-up.',
+    title: 'Old Font Generator – Vintage Text, Tattoo Fonts & AI Typography Studio',
+    description: 'Copy & paste 18 vintage Unicode styles, preview 50+ old fonts, or export 4K transparent PNG, Vector SVG & AI text effects.',
     images: [
       {
         url: '/og/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'OldFont.net - Old Font Generator with 50+ Free Fonts'
+        alt: 'OldFont.net - Old Font Generator & Vintage AI Studio'
       }
     ]
   }
@@ -66,7 +54,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: 'Is OldFont.net free to use?',
-    answer: 'Yes. Every generator runs in your browser, with no account, watermark or download required.'
+    answer: 'Yes. Copying all 18 Unicode styles, previewing 50+ fonts, exporting standard PNGs, and downloading 24 TTF fonts are free with no sign-up. Optional Starter Pass ($4.99) and Pro Studio plans unlock 4K transparent PNGs, Vector SVG, thermal tattoo stencils, and extra AI credits.'
   },
   {
     question: 'How do I copy and paste Old English text?',
@@ -74,18 +62,18 @@ const faqs = [
       'Type in the copy box at the top of the page and press Copy under the style you like. The result uses Unicode characters, so it pastes into Instagram, TikTok, Discord, Word and most apps. Support varies by app and device.'
   },
   {
-    question: 'What is the difference between copyable text and a font image?',
+    question: 'What is the difference between copyable text and a font image or SVG?',
     answer:
-      'Copyable styles (Old English, script, typewriter, small caps) are special Unicode letters that travel with your text. The 50+ real fonts in the image maker have more detailed letter shapes, but they only work as a PNG image or on websites that load the font.'
+      'Copyable styles (Old English, script, typewriter, small caps) are special Unicode letters that travel with your text. The 50+ real fonts in OldFont Studio export as PNG images or outlined Vector SVGs for print, tattoos, Cricut, and logos.'
   },
   {
     question: 'Can I download these old fonts?',
-    answer: 'Yes. The free old fonts download page lists the TTF files and Google Fonts links for the fonts used here, along with their licenses.'
+    answer: 'Yes. The free old fonts download page hosts 24 direct TTF font downloads with commercial SIL Open Font and Apache license notes.'
   },
   {
-    question: 'Which fonts look like the 1800s, 1920s or 1940s?',
+    question: 'Can I preview tattoo lettering or render AI 3D gold-foil text?',
     answer:
-      'For 1700s–1800s print, try IM Fell DW Pica, EB Garamond or Libre Baskerville. For Wild West posters, try Rye or Sancreek. For 1920s–1940s headlines, try Abril Fatface, Playfair Display or the Special Elite typewriter font.'
+      'Yes. Visit the Tattoo Font Generator to preview lettering on skin and export thermal transfer stencils, or open the AI Font Generator for 24K gold foil, carved wood, and chrome effects with exact spelling.'
   },
   {
     question: 'Do you have old internet and old computer fonts?',
@@ -123,14 +111,38 @@ export default function HomePage() {
       <div className='space-y-5 pt-5 sm:space-y-8 sm:pt-8'>
         <section className='space-y-2 text-center'>
           <h1 className='font-gothic text-3xl font-semibold leading-tight text-ink md:text-5xl'>
-            Old Font Generator – Old English &amp; Vintage Text
+            Old Font Generator &amp; Vintage AI Typography Studio
           </h1>
           <p className='mx-auto max-w-2xl text-sm text-gray-700 sm:text-base'>
-            Type your text, copy your favorite Old English style, or preview 50+ vintage fonts and save a PNG.
+            Type once to copy 18 vintage Unicode styles, preview 50+ historical fonts, or create AI gold-foil effects, tattoo skin try-ons, and Vector SVGs.
           </p>
         </section>
         <HomeFontTools />
       </div>
+
+      {/* Studio & AI Suite Highlights */}
+      <section className='rounded-2xl border border-brass/35 bg-gradient-to-br from-parchment/70 to-white p-6 shadow-soft sm:p-8'>
+        <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
+          <div>
+            <p className='text-xs font-semibold uppercase tracking-wider text-brass'>New in OldFont Studio</p>
+            <h2 className='mt-1 text-2xl font-semibold text-ink'>AI Effects, Tattoo Skin Try-On &amp; Print-Ready SVG</h2>
+            <p className='mt-1 max-w-2xl text-sm text-gray-700'>
+              Go beyond basic text boxes: preview tattoos on skin, find vintage fonts from photos, or render 24K gold foil and Vector SVG badges for Etsy &amp; print.
+            </p>
+          </div>
+          <div className='flex flex-wrap gap-2.5'>
+            <a href='/ai-font-generator' className='rounded-xl bg-brass px-4 py-2.5 text-xs font-semibold text-white shadow hover:bg-brass/90'>
+              Try AI Text Effects
+            </a>
+            <a href='/tattoo-font-generator' className='rounded-xl border border-brass/40 bg-white px-4 py-2.5 text-xs font-semibold text-ink hover:bg-parchment'>
+              Tattoo Skin Try-On
+            </a>
+            <a href='/pricing' className='rounded-xl border border-ink/20 bg-white px-4 py-2.5 text-xs font-semibold text-ink hover:bg-parchment'>
+              Pro &amp; $4.99 Pass
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* Features Grid */}
       <section className='grid gap-6 md:grid-cols-3'>
@@ -208,35 +220,84 @@ export default function HomePage() {
             {
               href: '/old-font-generator',
               title: 'Old Font Generator',
-              desc: 'Classic English & vintage fonts for elegant designs',
+              desc: '1700s–1940s antique serifs, curved text & Vector SVG studio',
               emoji: '📜',
               font: 'font-old-englishish'
             },
             {
               href: '/old-english-font-generator',
               title: 'Old English Generator',
-              desc: 'Gothic & blackletter fonts for bold statements',
+              desc: 'Blackletter Fraktur copy & paste + medieval phrasing',
               emoji: '🏰',
               font: 'font-unifraktur'
             },
             {
+              href: '/tattoo-font-generator',
+              title: 'Tattoo Font Generator',
+              desc: 'Skin try-on preview, Roman numeral dates & thermal stencil',
+              emoji: '🖋️',
+              font: 'font-blackletter'
+            },
+            {
+              href: '/gothic-font-generator',
+              title: 'Gothic Font Generator',
+              desc: 'Dark blackletter, street gothic crests & ornate crosses',
+              emoji: '⚔️',
+              font: 'font-texturina'
+            },
+            {
+              href: '/calligraphy-font-generator',
+              title: 'Calligraphy Generator',
+              desc: 'Copperplate signatures, wedding script & transparent SVG',
+              emoji: '✒️',
+              font: 'font-display'
+            },
+            {
               href: '/typewriter-font-generator',
               title: 'Typewriter Generator',
-              desc: 'Retro mechanical fonts for nostalgic vibes',
+              desc: 'Retro mechanical fonts for notes & fine-line tattoos',
               emoji: '⌨️',
               font: 'font-typewriter'
             },
             {
+              href: '/ai-font-generator',
+              title: 'AI 3D Text Effects',
+              desc: '24K gold foil, carved oak, liquid chrome & 1890s letterpress',
+              emoji: '✨',
+              font: 'font-cinzel'
+            },
+            {
+              href: '/vintage-logo-maker',
+              title: 'Vintage Logo Maker',
+              desc: 'Heritage badges, wanted posters & Etsy POD crests',
+              emoji: '🏛️',
+              font: 'font-rye'
+            },
+            {
+              href: '/font-identifier',
+              title: 'AI Font Identifier',
+              desc: 'Upload a poster or tattoo photo to find free matching fonts',
+              emoji: '🔍',
+              font: 'font-fell'
+            },
+            {
               href: '/old-internet-font-generator',
               title: 'Old Internet Fonts',
-              desc: 'Comic Sans, Tahoma, Times New Roman & pixel fonts from the 90s web',
+              desc: 'Comic Sans, Tahoma, Times New Roman & 90s pixel terminals',
               emoji: '💾',
               font: 'font-typewriter'
             },
             {
+              href: '/vintage-font-generator',
+              title: 'Vintage Serif Studio',
+              desc: '1800s editorial serifs for invitations, labels & books',
+              emoji: '📖',
+              font: 'font-playfair-display'
+            },
+            {
               href: '/free-old-fonts-download',
-              title: 'Free Font Downloads',
-              desc: 'Download gothic & vintage fonts in TTF/OTF format',
+              title: '24 Direct TTF Downloads',
+              desc: 'Preview live and download verified SIL OFL TTF font files',
               emoji: '📥',
               font: 'font-medieval'
             }

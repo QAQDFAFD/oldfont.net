@@ -27,4 +27,12 @@ describe('copyable Old English text', () => {
   it('converts text without interpreting HTML', () => {
     expect(toUnicodeFont('<Hi>\nA & B', 'fraktur')).toBe('<ℌ𝔦>\n𝔄 & 𝔅')
   })
+  it('supports expanded Unicode 2.0 styles including double-struck, fullwidth, and ornate wraps', () => {
+    expect(toUnicodeFont('Old 95', 'double-struck')).toBe('𝕆𝕝𝕕 𝟡𝟝')
+    expect(toUnicodeFont('WIN 95', 'fullwidth')).toBe('ＷＩＮ\u3000９５')
+    expect(toUnicodeFont('Gothic', 'gothic-cross')).toBe('† 𝔊𝔬𝔱𝔥𝔦𝔠 †')
+    expect(toUnicodeFont('King', 'medieval-crest')).toBe('⚜ 𝕶𝖎𝖓𝖌 ⚜')
+    expect(toUnicodeFont('Love', 'tattoo-scroll')).toBe('꧁ 𝓛𝓸𝓿𝓮 ꧂')
+    expect(toUnicodeFont('Old', 'spaced-caps')).toBe('O ʟ ᴅ')
+  })
 })

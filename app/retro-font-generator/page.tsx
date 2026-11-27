@@ -73,9 +73,9 @@ const faqs = [
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Retro Font Generator – Copy & Paste Text (Free)',
+    title: 'Retro Font Generator – 60s–80s Poster, Western Diner & Arcade Text',
     description:
-      'Free retro font generator to copy and paste poster text. Preview 1960s–1980s display, diner, and arcade lettering, then save a PNG. No sign-up.',
+      'Create 1960s–1980s concert posters, western diner boards, and 8-bit arcade titles in Abril Fatface, Rye & Press Start 2P. Copy retro Unicode or export transparent PNG & SVG.',
     url,
     keywords: [
       'retro font generator',

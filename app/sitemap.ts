@@ -6,15 +6,24 @@ import { pageUrl } from '@/lib/site'
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>
 
+const excludedRoutes = new Set(['/account'])
+
 const routeMeta: Record<string, { priority: number; changeFrequency: ChangeFrequency }> = {
   '/': { priority: 1, changeFrequency: 'daily' },
   '/old-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
   '/old-english-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
-  '/typewriter-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
+  '/tattoo-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
+  '/gothic-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
+  '/ai-font-generator': { priority: 0.95, changeFrequency: 'weekly' },
+  '/typewriter-font-generator': { priority: 0.9, changeFrequency: 'weekly' },
+  '/calligraphy-font-generator': { priority: 0.9, changeFrequency: 'weekly' },
+  '/vintage-logo-maker': { priority: 0.9, changeFrequency: 'weekly' },
+  '/font-identifier': { priority: 0.9, changeFrequency: 'weekly' },
   '/old-internet-font-generator': { priority: 0.9, changeFrequency: 'weekly' },
   '/free-old-fonts-download': { priority: 0.9, changeFrequency: 'weekly' },
   '/vintage-font-generator': { priority: 0.85, changeFrequency: 'weekly' },
   '/retro-font-generator': { priority: 0.85, changeFrequency: 'weekly' },
+  '/pricing': { priority: 0.75, changeFrequency: 'monthly' },
   '/about': { priority: 0.4, changeFrequency: 'monthly' },
   '/contact': { priority: 0.3, changeFrequency: 'yearly' },
   '/privacy': { priority: 0.3, changeFrequency: 'yearly' },
@@ -65,7 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return pageFiles(appDir)
     .flatMap(file => {
       const route = routeFromFile(file, appDir)
-      if (!route) return []
+      if (!route || excludedRoutes.has(route)) return []
       const meta = routeMeta[route] ?? { priority: 0.5, changeFrequency: 'monthly' as const }
       return [{
         url: pageUrl(route),

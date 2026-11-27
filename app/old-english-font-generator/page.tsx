@@ -1,23 +1,32 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
 import { applicationSchema, breadcrumbSchema, faqSchema } from '@/lib/schema'
+import { pageUrl } from '@/lib/site'
 
-const url = 'https://oldfont.net/old-english-font-generator'
+const url = pageUrl('/old-english-font-generator')
 const faqs = [
-  { question: 'How do I copy and paste Old English text?', answer: 'Enter your text above, choose Old English or Bold Old English, and press Copy. Paste the result into your app. These are Unicode characters; support varies by app and device.' },
-  { question: 'Can I copy any blackletter font into my bio?', answer: 'No. The two copyable styles use Unicode characters. Fonts such as UnifrakturCook and Pirata One change how text is drawn on this website. Use the image maker to export those fonts as PNG images.' },
-  { question: 'Why do some characters stay the same or show as boxes?', answer: 'The converter changes only the Latin letters A–Z and a–z. Numbers, accented letters, other scripts and emoji stay unchanged. Boxes indicate that the receiving app or device lacks a font for those Unicode symbols.' },
-  { question: 'Is this an Old English language translator?', answer: 'No. It changes the appearance of letters, not their language or meaning. Old English here refers to the popular name for blackletter-style lettering.' },
-  { question: 'Can I use the result for a tattoo or logo?', answer: 'Use the image maker to compare lettering before sharing a PNG with your designer. Check the original font license before commercial use. Keep important information in plain text for accessibility.' }
+  { question: 'How do I copy and paste Old English text?', answer: 'Enter your text above, choose Old English, Bold Old English, or Gothic Cross Fraktur, and press Copy. Paste the result into Instagram, TikTok, Discord, or Word.' },
+  { question: 'Can I copy any blackletter font into my bio?', answer: 'Copyable styles use Unicode Fraktur characters. Fonts such as UnifrakturCook and Pirata One render exact calligraphy on this site—use the Blackletter Studio below to export PNG or Vector SVG.' },
+  { question: 'Why do some characters stay the same or show as boxes?', answer: 'Unicode Fraktur covers Latin letters A–Z and a–z. Numbers, accented characters, and emoji remain unchanged. Missing boxes mean the receiving app lacks glyph support.' },
+  { question: 'Can I translate modern English into medieval or Shakespearean phrasing?', answer: 'Yes. Use the AI Historical Copywriter on this page to rewrite modern phrases into medieval or Shakespearean English before styling.' },
+  { question: 'Can I use the result for a tattoo or logo?', answer: 'Compare blackletter styles in the Studio below, try our dedicated Tattoo Skin Try-On tool, or unlock 4K transparent PNG, Vector SVG, and commercial POD licensing.' }
 ]
 
 export const generateMetadata = (): Metadata => buildToolMetadata({
-  title: 'Old English Font Generator – Copy & Paste Text (Free)',
-  description: 'Free Old English font text generator to copy and paste regular or bold Fraktur. Preview blackletter fonts and export PNG images for tattoos, logos and invitations. No account required.',
-  url
+  title: 'Old English Font Generator – Copy & Paste, Blackletter PNG & Vector SVG',
+  description: 'Copy & paste Old English Fraktur text instantly for Instagram, TikTok & Discord, rewrite modern phrases into medieval prose, or export transparent blackletter PNG & Vector SVG.',
+  url,
+  keywords: [
+    'old english font generator',
+    'old english font text generator copy and paste',
+    'olde english font generator',
+    'old english text generator',
+    'blackletter font generator'
+  ]
 })
 
 export default function OldEnglishFontGeneratorPage() {
@@ -35,12 +44,17 @@ export default function OldEnglishFontGeneratorPage() {
         <p className='max-w-3xl text-lg text-gray-700'>Free Old English font text generator to copy and paste. Create copyable gothic lettering for a nickname or bio, or make an image with a real blackletter font. Free to use, with no account required.</p>
         <a href='#image-maker' className='inline-block text-sm font-semibold text-ink underline underline-offset-4'>Need a tattoo, logo or invitation? Jump to the image maker ↓</a>
       </header>
-      <UnicodeTextTool />
+      <UnicodeTextTool
+        heading='Copy & paste Old English text'
+        description='Type once to copy regular Fraktur, bold Old English, or ornate gothic cross lettering.'
+        styles={['fraktur', 'bold-fraktur', 'gothic-cross', 'medieval-crest', 'script', 'bold-script']}
+      />
+      <EraCopywriterWidget defaultEra='medieval' />
       <section id='image-maker' className='scroll-mt-6 space-y-4'>
-        <h2 className='text-2xl font-semibold text-ink'>Blackletter font image maker</h2>
-        <p className='text-gray-700'>Preview your words in Unifraktur, Texturina and other gothic-inspired fonts. Export a PNG to keep the exact lettering. This mode creates images, not copyable Unicode text.</p>
-        <FontGeneratorTool pageTitle='Create a blackletter image' pageDescription='Choose a font, adjust the layout, then export a PNG.'
-          primaryKeyword='old english font generator' defaultFontId='unifraktur'
+        <h2 className='text-2xl font-semibold text-ink'>Blackletter font image &amp; SVG studio</h2>
+        <p className='text-gray-700'>Preview your words in Unifraktur, Texturina and other gothic-inspired fonts. Export a free PNG, or upgrade for 4K transparent PNG, Vector SVG, and Tattoo Stencil output.</p>
+        <FontGeneratorTool pageTitle='Create blackletter lettering' pageDescription='Choose a blackletter font, adjust curve & ink, then export PNG or SVG.'
+          primaryKeyword='old english font generator' defaultFontId='unifraktur' showTattooControls
           allowedFontIds={['unifraktur', 'unifraktur-maguntia', 'texturina', 'grenze-gotisch', 'astloch', 'bokor', 'germania-one', 'medieval', 'pirata']} />
       </section>
       <section className='space-y-4 text-gray-700'>

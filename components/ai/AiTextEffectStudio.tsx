@@ -1,0 +1,454 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Crown, Download, Sparkles, Wand2 } from 'lucide-react'
+import { useUser } from '@/components/providers/UserProvider'
+import { trackFontEvent } from '@/lib/analytics'
+import { AI_CREDIT_COSTS } from '@/lib/billing'
+import { fontOptions } from '@/lib/fonts'
+import { triggerDownload } from '@/lib/studio-export'
+import type { TextEffectStylePreset } from '@/lib/studio-presets'
+
+const MATERIAL_PRESETS: {
+  id: TextEffectStylePreset
+  label: string
+  badge: string
+  bg: [string, string]
+  stops: [string, string, string]
+  shadow: string
+  glow?: string
+}[] = [
+  {
+    id: 'gold-foil',
+    label: '24K Gold Foil',
+    badge: 'Best Seller',
+    bg: ['#181512', '#261f16'],
+    stops: ['#fff3c4', '#d4a64a', '#7c5616'],
+    shadow: 'rgba(0,0,0,0.65)'
+  },
+  {
+    id: 'gothic-chrome',
+    label: 'Liquid Chrome',
+    badge: 'Streetwear',
+    bg: ['#0d1017', '#1a202c'],
+    stops: ['#f8fafc', '#94a3b8', '#1e293b'],
+    shadow: 'rgba(15,23,42,0.8)',
+    glow: 'rgba(148,163,184,0.35)'
+  },
+  {
+    id: 'carved-wood',
+    label: 'Carved Oak Wood',
+    badge: 'Tavern',
+    bg: ['#2d1b10', '#4a2e1b'],
+    stops: ['#e6c79c', '#b47d46', '#5e391b'],
+    shadow: 'rgba(0,0,0,0.7)'
+  },
+  {
+    id: 'crimson-wax',
+    label: 'Royal Crimson Wax',
+    badge: 'Seal',
+    bg: ['#220c10', '#3a141b'],
+    stops: ['#fca5a5', '#b91c1c', '#450a0a'],
+    shadow: 'rgba(0,0,0,0.65)'
+  },
+  {
+    id: 'aged-letterpress',
+    label: '1890s Letterpress',
+    badge: 'Print',
+    bg: ['#f7f1e3', '#e7dec8'],
+    stops: ['#292524', '#1c1917', '#44403c'],
+    shadow: 'rgba(255,255,255,0.85)'
+  },
+  {
+    id: '90s-neon',
+    label: '80s/90s Retro Neon',
+    badge: 'Glow',
+    bg: ['#090614', '#1c0f33'],
+    stops: ['#f472b6', '#e879f9', '#38bdf8'],
+    shadow: 'rgba(232,121,249,0.75)',
+    glow: 'rgba(56,189,248,0.6)'
+  },
+  {
+    id: 'embroidered-patch',
+    label: 'Varsity Embroidery',
+    badge: 'Apparel',
+    bg: ['#18241d', '#24362b'],
+    stops: ['#fef3c7', '#f59e0b', '#b45309'],
+    shadow: 'rgba(0,0,0,0.5)'
+  },
+  {
+    id: 'stone-engraving',
+    label: 'Chiseled Marble',
+    badge: 'Roman',
+    bg: ['#d6d3cd', '#bcb7ae'],
+    stops: ['#57534e', '#292524', '#78716c'],
+    shadow: 'rgba(255,255,255,0.65)'
+  }
+]
+
+export default function AiTextEffectStudio({
+  initialText = 'OldFont',
+  initialFontId = 'unifraktur'
+}: {
+  initialText?: string
+  initialFontId?: string
+}) {
+  const { user, hasProExports, consumeCredits, openPaywall } = useUser()
+  const [text, setText] = useState(initialText)
+  const [fontId, setFontId] = useState(initialFontId)
+  const [presetId, setPresetId] = useState<TextEffectStylePreset>('gold-foil')
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [transparentBackdrop, setTransparentBackdrop] = useState(false)
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [aiImageUrl, setAiImageUrl] = useState<string | null>(null)
+  const [aiPalette, setAiPalette] = useState<{
+    bg: [string, string]
+    stops: [string, string, string]
+    shadow: string
+    glow?: string
+  } | null>(null)
+  const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  const selectedFont = useMemo(
+    () => fontOptions.find(f => f.id === fontId) ?? fontOptions[3],
+    [fontId]
+  )
+  const activePreset = useMemo(() => {
+    const base = MATERIAL_PRESETS.find(p => p.id === presetId) ?? MATERIAL_PRESETS[0]
+    return aiPalette ? { ...base, ...aiPalette } : base
+  }, [aiPalette, presetId])
+
+  const renderProceduralEffect = useCallback(async (scale = 1) => {
+    const canvas = canvasRef.current
+    if (!canvas) return null
+    await document.fonts.ready
+
+    const width = 960 * scale
+    const height = 420 * scale
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+
+    ctx.clearRect(0, 0, width, height)
+
+    if (!transparentBackdrop) {
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height)
+      bgGrad.addColorStop(0, activePreset.bg[0])
+      bgGrad.addColorStop(1, activePreset.bg[1])
+      ctx.fillStyle = bgGrad
+      ctx.fillRect(0, 0, width, height)
+
+      // Subtle vintage radial vignette
+      const rad = ctx.createRadialGradient(width / 2, height / 2, width * 0.1, width / 2, height / 2, width * 0.65)
+      rad.addColorStop(0, 'rgba(255,255,255,0.06)')
+      rad.addColorStop(1, 'rgba(0,0,0,0.38)')
+      ctx.fillStyle = rad
+      ctx.fillRect(0, 0, width, height)
+    }
+
+    // Resolve CSS variable font family from DOM
+    const probe = document.createElement('span')
+    probe.style.fontFamily = selectedFont.fontFamily
+    probe.style.position = 'absolute'
+    probe.style.visibility = 'hidden'
+    document.body.appendChild(probe)
+    const computedFamily = getComputedStyle(probe).fontFamily || 'serif'
+    document.body.removeChild(probe)
+
+    const displayText = text.trim() || 'OldFont'
+    let fontSize = 112 * scale
+    ctx.font = `700 ${fontSize}px ${computedFamily}`
+    while (ctx.measureText(displayText).width > width * 0.84 && fontSize > 32 * scale) {
+      fontSize -= 4 * scale
+      ctx.font = `700 ${fontSize}px ${computedFamily}`
+    }
+
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+
+    const cx = width / 2
+    const cy = height / 2
+
+    // 3D beveled extrusion layers
+    const depth = presetId === 'aged-letterpress' ? 2 * scale : 6 * scale
+    for (let i = depth; i >= 1; i -= 1) {
+      ctx.fillStyle = activePreset.shadow
+      ctx.fillText(displayText, cx + i * 0.8, cy + i)
+    }
+
+    if (activePreset.glow) {
+      ctx.shadowColor = activePreset.glow
+      ctx.shadowBlur = 24 * scale
+    }
+
+    const grad = ctx.createLinearGradient(cx, cy - fontSize * 0.55, cx, cy + fontSize * 0.55)
+    grad.addColorStop(0, activePreset.stops[0])
+    grad.addColorStop(0.5, activePreset.stops[1])
+    grad.addColorStop(1, activePreset.stops[2])
+    ctx.fillStyle = grad
+    ctx.fillText(displayText, cx, cy)
+
+    ctx.shadowBlur = 0
+    ctx.lineWidth = 1.5 * scale
+    ctx.strokeStyle = activePreset.stops[0]
+    ctx.globalAlpha = 0.45
+    ctx.strokeText(displayText, cx, cy)
+    ctx.globalAlpha = 1
+
+    return canvas.toDataURL('image/png')
+  }, [activePreset, presetId, selectedFont.fontFamily, text, transparentBackdrop])
+
+  useEffect(() => {
+    setAiImageUrl(null)
+    renderProceduralEffect(1)
+  }, [renderProceduralEffect])
+
+  const handleGenerate = async () => {
+    if (!text.trim()) return
+    if (!consumeCredits(AI_CREDIT_COSTS.textEffect, `ai_text_effect_${presetId}`)) {
+      return
+    }
+    setIsGenerating(true)
+    setStatusMessage(null)
+    try {
+      const res = await fetch('/api/ai/text-effect', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          text: text.trim(),
+          fontLabel: selectedFont.label,
+          stylePreset: presetId,
+          customPrompt,
+          quality: hasProExports ? 'hd' : 'preview'
+        })
+      })
+      const data = (await res.json()) as {
+        mode?: string
+        provider?: string
+        imageUrl?: string
+        styleLabel?: string
+        artDirectionNote?: string
+        customPalette?: {
+          bg: [string, string]
+          stops: [string, string, string]
+          shadow: string
+          glow?: string
+        }
+        error?: string
+      }
+      if (!res.ok) throw new Error(data.error || 'Generation failed')
+      if (data.mode === 'ai' && data.imageUrl) {
+        setAiPalette(null)
+        setAiImageUrl(data.imageUrl)
+        setStatusMessage(`AI rendered ${data.styleLabel} artwork.`)
+      } else if (data.mode === 'ai-directed' && data.customPalette) {
+        setAiImageUrl(null)
+        setAiPalette(data.customPalette)
+        setStatusMessage(
+          `DeepSeek AI Art Direction: ${data.artDirectionNote || data.styleLabel}`
+        )
+      } else {
+        setAiPalette(null)
+        await renderProceduralEffect(1)
+        setStatusMessage(
+          `Rendered ${data.styleLabel || activePreset.label} with 100% accurate glyph geometry.`
+        )
+      }
+      trackFontEvent('ai_generate_success', presetId, 'ai_effect')
+    } catch (error) {
+      console.error(error)
+      setStatusMessage('Could not render AI effect right now. Try another style or phrase.')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const handleDownloadStandard = async () => {
+    if (aiImageUrl) {
+      triggerDownload(aiImageUrl, `oldfont-ai-${presetId}.png`)
+      return
+    }
+    const url = await renderProceduralEffect(1)
+    if (url) triggerDownload(url, `oldfont-ai-${presetId}.png`)
+  }
+
+  const handleDownload4k = async () => {
+    if (!hasProExports) {
+      openPaywall('export_4k')
+      return
+    }
+    if (aiImageUrl) {
+      triggerDownload(aiImageUrl, `oldfont-ai-4k-${presetId}.png`)
+      return
+    }
+    const url = await renderProceduralEffect(2)
+    if (url) {
+      triggerDownload(url, `oldfont-ai-4k-${presetId}.png`)
+      trackFontEvent('export_4k_success', presetId, 'png_4k')
+    }
+  }
+
+  return (
+    <section className='rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6'>
+      <div className='flex flex-wrap items-center justify-between gap-3 border-b border-brass/20 pb-4'>
+        <div>
+          <span className='inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass'>
+            <Sparkles className='h-3.5 w-3.5' /> Glyph-Locked AI Material Engine
+          </span>
+          <h2 className='mt-1 text-xl font-bold text-ink dark:text-gray-100 sm:text-2xl'>
+            AI Vintage Text Effect Studio
+          </h2>
+        </div>
+        <div className='flex items-center gap-2 text-xs'>
+          <span className='rounded-lg bg-parchment px-3 py-1.5 font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'>
+            Credits: {user.credits}
+          </span>
+          <span className='text-gray-500'>Cost: {AI_CREDIT_COSTS.textEffect} credits / render</span>
+        </div>
+      </div>
+
+      <div className='mt-5 grid gap-6 lg:grid-cols-12'>
+        <div className='space-y-4 lg:col-span-5'>
+          <div>
+            <label htmlFor='ai-effect-text' className='block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300'>
+              Text to render (100% spelling accuracy)
+            </label>
+            <input
+              id='ai-effect-text'
+              type='text'
+              maxLength={60}
+              value={text}
+              onChange={e => setText(e.target.value)}
+              className='mt-1 w-full rounded-lg border border-brass/35 bg-parchment/40 px-3 py-2.5 text-base font-medium text-ink outline-none focus:border-brass dark:bg-gray-800 dark:text-gray-100'
+              placeholder='Enter brand, title or tattoo phrase...'
+            />
+          </div>
+
+          <div>
+            <label htmlFor='ai-effect-font' className='block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300'>
+              Base Typography
+            </label>
+            <select
+              id='ai-effect-font'
+              value={fontId}
+              onChange={e => setFontId(e.target.value)}
+              className='mt-1 w-full rounded-lg border border-brass/35 bg-white px-3 py-2 text-sm text-ink dark:bg-gray-800 dark:text-gray-100'
+            >
+              {fontOptions.map(f => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <p className='text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300'>
+              Select Material Finish
+            </p>
+            <div className='mt-2 grid grid-cols-2 gap-2'>
+              {MATERIAL_PRESETS.map(p => (
+                <button
+                  key={p.id}
+                  type='button'
+                  onClick={() => {
+                    setAiPalette(null)
+                    setPresetId(p.id)
+                  }}
+                  className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                    presetId === p.id
+                      ? 'border-brass bg-brass/15 font-semibold text-ink dark:text-white'
+                      : 'border-brass/25 bg-parchment/30 text-gray-700 hover:border-brass dark:bg-gray-800 dark:text-gray-300'
+                  }`}
+                >
+                  <span>{p.label}</span>
+                  <span className='rounded bg-black/10 px-1.5 py-0.5 text-[10px] dark:bg-white/10'>{p.badge}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor='ai-custom-prompt' className='block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300'>
+              Optional AI Art Direction
+            </label>
+            <input
+              id='ai-custom-prompt'
+              type='text'
+              maxLength={180}
+              value={customPrompt}
+              onChange={e => setCustomPrompt(e.target.value)}
+              placeholder='e.g. subtle baroque filigree, warm candlelight...'
+              className='mt-1 w-full rounded-lg border border-brass/30 bg-white px-3 py-2 text-xs text-ink dark:bg-gray-800 dark:text-gray-100'
+            />
+          </div>
+
+          <label className='flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300'>
+            <input
+              type='checkbox'
+              checked={transparentBackdrop}
+              onChange={e => setTransparentBackdrop(e.target.checked)}
+              className='h-4 w-4 accent-brass'
+            />
+            Render on transparent alpha background (for shirts &amp; logos)
+          </label>
+
+          <button
+            type='button'
+            disabled={isGenerating || !text.trim()}
+            onClick={handleGenerate}
+            className='flex w-full items-center justify-center gap-2 rounded-xl bg-brass px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-brass/90 disabled:opacity-50'
+          >
+            <Wand2 className='h-4 w-4' />
+            {isGenerating ? 'Rendering Material...' : `Generate AI Effect (${AI_CREDIT_COSTS.textEffect} Credits)`}
+          </button>
+        </div>
+
+        <div className='space-y-3 lg:col-span-7'>
+          <div
+            className='relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-xl border border-brass/30'
+            style={{
+              backgroundColor: transparentBackdrop ? '#ffffff' : activePreset.bg[0],
+              backgroundImage: transparentBackdrop
+                ? 'linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%)'
+                : undefined,
+              backgroundSize: transparentBackdrop ? '16px 16px' : undefined
+            }}
+          >
+            {aiImageUrl ? (
+              <img src={aiImageUrl} alt={`${text} in ${activePreset.label}`} className='max-h-[360px] w-full object-contain' />
+            ) : (
+              <canvas ref={canvasRef} className='h-auto w-full max-w-full' />
+            )}
+          </div>
+
+          {statusMessage && (
+            <p className='rounded-lg bg-parchment/70 px-3 py-2 text-xs font-medium text-ink dark:bg-gray-800 dark:text-gray-200'>
+              {statusMessage}
+            </p>
+          )}
+
+          <div className='flex flex-wrap gap-2.5'>
+            <button
+              type='button'
+              onClick={handleDownloadStandard}
+              className='inline-flex items-center gap-1.5 rounded-lg border border-brass/40 bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-parchment dark:bg-gray-800 dark:text-gray-100'
+            >
+              <Download className='h-3.5 w-3.5' /> Download Preview PNG
+            </button>
+            <button
+              type='button'
+              onClick={handleDownload4k}
+              className='inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink/90 dark:bg-brass'
+            >
+              <Crown className='h-3.5 w-3.5 text-amber-300' />
+              {hasProExports ? 'Download 4K Transparent PNG' : '4K Transparent + Commercial License (Pro)'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

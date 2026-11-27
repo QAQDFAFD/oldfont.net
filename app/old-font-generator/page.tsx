@@ -44,9 +44,9 @@ const eras = [
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Old Font Generator – Vintage, Antique & Old Timey Fonts',
+    title: 'Old Font Studio – 1700s–1940s Antique, Old Timey Fonts & Vector SVG',
     description:
-      'Type your text in 50+ old fonts: 1800s serifs, Victorian, Wild West, 1940s typewriter and gothic. Copy & paste old timey text or export a PNG. Free, no download.',
+      'Design with 50+ historical fonts from 1700s colonial print and Victorian broadsides to Wild West posters and 1940s typewriters. Export PNG, Vector SVG, or AI gold-foil text.',
     url,
     keywords: [primaryKeyword, ...secondaryKeywords]
   })

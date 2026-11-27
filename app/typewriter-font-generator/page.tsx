@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -25,9 +26,9 @@ const secondaryKeywords = [
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Typewriter Font Generator – Copy & Paste Text (Free)',
+    title: 'Typewriter Font Generator – Copy & Paste, Tattoo Stencil & Vintage Paper PNG/SVG',
     description:
-      'Free typewriter font generator to copy and paste retro monospace text. Adjust spacing and background, copy HTML, or export a PNG poster for newsletters, code-inspired branding, and vintage designs.',
+      'Copy & paste Unicode typewriter monospace text, rewrite copy into 1940s noir telegrams, or preview Special Elite & Courier on vintage paper with PNG, Vector SVG & tattoo stencil export.',
     url,
     keywords: [primaryKeyword, ...secondaryKeywords]
   })
@@ -60,17 +61,21 @@ export default function TypewriterFontGeneratorPage() {
         </p>
       </div>
 
+      <UnicodeTextTool heading='Copy &amp; paste typewriter text' defaultText='Typewriter Text 1942'
+        description='Unicode monospace letters and digits paste into bios, captions and chats like a typed note.'
+        styles={['monospace', 'small-caps', 'spaced-caps']} />
+
       <FontGeneratorTool
-        pageTitle='Typewriter Font Generator'
-        pageDescription='Create retro monospaced lettering with instant preview and copy tools.'
+        pageTitle='Typewriter Font & Stencil Studio'
+        pageDescription='Create retro monospaced lettering, 1940s noir notes, and fine-line tattoo stencils.'
         primaryKeyword={primaryKeyword}
         secondaryKeywords={secondaryKeywords}
         defaultFontId='typewriter'
+        defaultSurface='newspaper'
+        showTattooControls
       />
 
-      <UnicodeTextTool heading='Copy &amp; paste typewriter text' defaultText='Typewriter Text 1942'
-        description='Unicode monospace letters and digits paste into bios, captions and chats like a typed note.'
-        styles={['monospace', 'small-caps']} />
+      <EraCopywriterWidget defaultEra='noir-1940s' />
 
       <p className='text-gray-700'>
         Want more 90s computer fonts like Courier New, Tahoma and pixel terminals? Try the{' '}
