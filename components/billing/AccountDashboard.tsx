@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { CreditCard, Crown, FileCheck2, LogOut, Sparkles, Trash2 } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
@@ -14,11 +15,16 @@ export default function AccountDashboard() {
     waffoConfigured,
     openAuthModal,
     openPaywall,
+    syncAccountState,
     deleteDesign,
     signOut,
     activateDemoPro,
     resetDemoToFree
   } = useUser()
+
+  useEffect(() => {
+    syncAccountState()
+  }, [syncAccountState])
 
   const handleOpenBillingPortal = async () => {
     const res = await fetch('/api/waffo/portal', {

@@ -9,28 +9,32 @@ export const generateMetadata = (): Metadata =>
   buildToolMetadata({
     title: 'Privacy Policy',
     description:
-      'How OldFont.net handles text you type, optional Google Analytics, and ordinary hosting logs. No account is required.',
+      'How OldFont.net handles local browser typography tools, optional email sign-in cookies, DeepSeek AI requests, analytics, and hosting logs.',
     url
   })
 
 export default function PrivacyPage() {
   return (
     <InfoPage title='Privacy Policy'>
-      <p>Last updated: 14 November 2026.</p>
+      <p>Last updated: 9 December 2026.</p>
+      <h2 className='pt-2 text-xl font-semibold text-ink'>Local Browser Tools (No Sign-Up Required)</h2>
       <p>
-        OldFont.net is a static website of font tools. You do not create an account, and the generators do not ask for your name or email. Text you type is converted or drawn in your browser. Copying to the clipboard and exporting a PNG happen on your device. The site has no form that uploads that text to OldFont.net.
+        Core font tools—including all 18 Unicode copy-and-paste styles, live font previews, standard 2× PNG exports, and the 24 direct <code>.ttf</code> downloads—run locally in your browser without requiring an account or email address. Text you type into the Unicode box or standard Font Studio preview is converted and rendered on your device, and saved studio drafts are stored locally in your browser&apos;s <code>localStorage</code>.
+      </p>
+      <h2 className='pt-2 text-xl font-semibold text-ink'>Optional Email Sign-In &amp; AI Processing</h2>
+      <p>
+        Optional AI features (AI Text Effects, Era Copywriter, Tattoo Skin Try-On, Vintage Logo AI Director, and AI Font Identifier) require a free email sign-in to enforce the 5-per-day free quota and protect our API from automated abuse. When you sign in, OldFont.net sets a signed HTTP-only session cookie containing your email address and daily quota tracking.
+      </p>
+      <p>
+        When you submit a text prompt, style clue, or uploaded image to an optional AI endpoint (<code>/api/ai/*</code>), that request is sent to our server and forwarded to the DeepSeek API (or configured AI provider) strictly to generate your requested typography output. Avoid uploading sensitive personal photos or confidential data to AI tools.
       </p>
       <h2 className='pt-2 text-xl font-semibold text-ink'>Analytics</h2>
       <p>
-        If a Google Analytics measurement ID is configured for the deployment, the site loads Google Analytics and can record three events: a successful copy, a successful PNG export, and a font-download click. Those events include the page path, a style id, and the output type (Unicode text, PNG, a TTF file, or a Google Fonts link). They do not include the words you typed. Google signals are turned off in the Analytics snippet. If no measurement ID is set, the Analytics script is not added.
+        If a Google Analytics measurement ID is configured for a deployment, the site can record anonymized tool interaction events (such as copy, PNG export, or font download clicks) including the page path, style identifier, and output type—without recording the words you typed. Google signals are disabled in the snippet. When no measurement ID is configured, no Google Analytics script is loaded.
       </p>
-      <h2 className='pt-2 text-xl font-semibold text-ink'>Hosting</h2>
+      <h2 className='pt-2 text-xl font-semibold text-ink'>Hosting &amp; Fonts</h2>
       <p>
-        The public site is served by Vercel. Like other hosts, Vercel can keep ordinary server logs such as IP address, user agent, and the URL requested. OldFont.net does not sell personal information, and it does not run an account database.
-      </p>
-      <h2 className='pt-2 text-xl font-semibold text-ink'>Fonts</h2>
-      <p>
-        Preview fonts are bundled with the site at build time, so opening a generator does not send your text to a font vendor. System fonts such as Times New Roman or Comic Sans are drawn by your own device.
+        OldFont.net is hosted on Vercel, which may maintain standard server access logs (such as IP address, user agent, and requested URL) for security and reliability. Bundled preview fonts are self-hosted at build time, and system fonts such as Times New Roman or Comic Sans are rendered directly from your device. OldFont.net does not sell personal information.
       </p>
     </InfoPage>
   )

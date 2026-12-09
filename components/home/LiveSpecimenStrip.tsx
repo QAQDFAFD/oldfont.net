@@ -29,10 +29,18 @@ export default function LiveSpecimenStrip({
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (paused) return
+    if (
+      paused ||
+      (typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return
+    }
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
       setPulseIndex(prev => (prev + 1) % SPECIMENS.length)
-    }, 3200)
+    }, 4000)
     return () => window.clearInterval(timer)
   }, [paused])
 

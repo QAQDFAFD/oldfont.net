@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   canUseProExports,
   FREE_DAILY_CREDITS,
@@ -46,6 +46,7 @@ type UserContextValue = {
   closePaywall: () => void
   openAuthModal: (reason?: unknown) => void
   closeAuthModal: () => void
+  syncAccountState: () => void
   consumeCredits: (cost: number, reason: string) => boolean
   setServerQuotaRemaining: (remaining: number) => void
   saveDesign: (design: Omit<SavedDesign, 'id' | 'createdAt'>) => { ok: boolean; error?: string }
@@ -89,6 +90,7 @@ const fallbackContext: UserContextValue = {
   closePaywall: () => {},
   openAuthModal: () => {},
   closeAuthModal: () => {},
+  syncAccountState: () => {},
   consumeCredits: () => true,
   setServerQuotaRemaining: () => {},
   saveDesign: () => ({ ok: true }),
@@ -106,44 +108,16 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserState>(DEFAULT_USER)
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([])
   const [waffoConfigured, setWaffoConfigured] = useState(false)
-  const [supabaseConfigured, setSupabaseConfigured] = useState(false)
+  const [supabaseConfigured, setSupabaseConfigured] = useState(() => isSupabaseConfigured())
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [authPromptReason, setAuthPromptReason] = useState<string | null>(null)
   const [paywallTrigger, setPaywallTrigger] = useState<PaywallTrigger | null>(null)
+  const configLoadedRef = useRef(false)
+  const sessionSyncedRef = useRef(false)
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
-      const legacyRaw = !raw ? window.localStorage.getItem(LEGACY_STORAGE_KEY) : null
-      const source = raw || legacyRaw
-      if (source) {
-        const parsed = JSON.parse(source) as UserState & { creditDate?: string }
-        const plan = parsed.plan ?? 'free'
-        const isFreeDailyRefresh = plan === 'free' && (parsed.creditDate !== todayKey() || !raw)
-        const baseCredits = parsed.credits ?? FREE_DAILY_CREDITS
-        setUser({
-          email: parsed.email ?? null,
-          userId: parsed.userId ?? null,
-          plan,
-          credits:
-            plan === 'free'
-              ? isFreeDailyRefresh
-                ? FREE_DAILY_CREDITS
-                : Math.min(baseCredits, FREE_DAILY_CREDITS)
-              : baseCredits,
-          starterPassExpiresAt: parsed.starterPassExpiresAt ?? null,
-          waffoSubscriptionId: parsed.waffoSubscriptionId ?? null,
-          demoMode: Boolean(parsed.demoMode)
-        })
-      }
-      const rawDesigns = window.localStorage.getItem(DESIGNS_KEY)
-      if (rawDesigns) {
-        setSavedDesigns(JSON.parse(rawDesigns) as SavedDesign[])
-      }
-    } catch {
-      // Ignore storage read errors in restricted environments.
-    }
-
+  const ensureConfigLoaded = useCallback(() => {
+    if (configLoadedRef.current) return
+    configLoadedRef.current = true
     fetch('/api/config/status')
       .then(res => (res.ok ? res.json() : null))
       .then((status: { waffoConfigured?: boolean; supabaseConfigured?: boolean } | null) => {
@@ -151,8 +125,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         setWaffoConfigured(Boolean(status.waffoConfigured))
         setSupabaseConfigured(Boolean(status.supabaseConfigured))
       })
-      .catch(() => {})
+      .catch(() => {
+        configLoadedRef.current = false
+      })
+  }, [])
 
+  const syncSessionFromServer = useCallback(() => {
+    if (sessionSyncedRef.current) return
+    sessionSyncedRef.current = true
     fetch('/api/auth/session')
       .then(res => (res.ok ? res.json() : null))
       .then(
@@ -188,8 +168,57 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           })
         }
       )
-      .catch(() => {})
+      .catch(() => {
+        sessionSyncedRef.current = false
+      })
   }, [])
+
+  const syncAccountState = useCallback(() => {
+    ensureConfigLoaded()
+    syncSessionFromServer()
+  }, [ensureConfigLoaded, syncSessionFromServer])
+
+  useEffect(() => {
+    let hasStoredEmail = false
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY)
+      const legacyRaw = !raw ? window.localStorage.getItem(LEGACY_STORAGE_KEY) : null
+      const source = raw || legacyRaw
+      if (source) {
+        const parsed = JSON.parse(source) as UserState & { creditDate?: string }
+        const plan = parsed.plan ?? 'free'
+        const isFreeDailyRefresh = plan === 'free' && (parsed.creditDate !== todayKey() || !raw)
+        const baseCredits = parsed.credits ?? FREE_DAILY_CREDITS
+        hasStoredEmail = Boolean(parsed.email)
+        setUser({
+          email: parsed.email ?? null,
+          userId: parsed.userId ?? null,
+          plan,
+          credits:
+            plan === 'free'
+              ? isFreeDailyRefresh
+                ? FREE_DAILY_CREDITS
+                : Math.min(baseCredits, FREE_DAILY_CREDITS)
+              : baseCredits,
+          starterPassExpiresAt: parsed.starterPassExpiresAt ?? null,
+          waffoSubscriptionId: parsed.waffoSubscriptionId ?? null,
+          demoMode: Boolean(parsed.demoMode)
+        })
+      }
+      const rawDesigns = window.localStorage.getItem(DESIGNS_KEY)
+      if (rawDesigns) {
+        setSavedDesigns(JSON.parse(rawDesigns) as SavedDesign[])
+      }
+    } catch {
+      // Ignore storage read errors in restricted environments.
+    }
+
+    // Avoid firing uncached API requests for anonymous visitors on initial mount;
+    // only refresh session automatically when a local signed-in session exists.
+    if (hasStoredEmail) {
+      syncSessionFromServer()
+    }
+  }, [syncSessionFromServer])
 
   const persistUser = useCallback((next: UserState) => {
     setUser(next)
@@ -262,16 +291,25 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const isPro = user.plan === 'pro' || user.plan === 'studio' || hasProExports
 
-  const openPaywall = useCallback((trigger: PaywallTrigger = 'general') => {
-    trackFontEvent('paywall_view', trigger, 'paywall')
-    setPaywallTrigger(trigger)
-  }, [])
+  const openPaywall = useCallback(
+    (trigger: PaywallTrigger = 'general') => {
+      ensureConfigLoaded()
+      trackFontEvent('paywall_view', trigger, 'paywall')
+      setPaywallTrigger(trigger)
+    },
+    [ensureConfigLoaded]
+  )
 
   const closePaywall = useCallback(() => setPaywallTrigger(null), [])
-  const openAuthModal = useCallback((reason?: unknown) => {
-    setAuthPromptReason(typeof reason === 'string' && reason.trim() ? reason.trim() : null)
-    setIsAuthModalOpen(true)
-  }, [])
+  const openAuthModal = useCallback(
+    (reason?: unknown) => {
+      ensureConfigLoaded()
+      syncSessionFromServer()
+      setAuthPromptReason(typeof reason === 'string' && reason.trim() ? reason.trim() : null)
+      setIsAuthModalOpen(true)
+    },
+    [ensureConfigLoaded, syncSessionFromServer]
+  )
   const closeAuthModal = useCallback(() => {
     setAuthPromptReason(null)
     setIsAuthModalOpen(false)
@@ -488,6 +526,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     closePaywall,
     openAuthModal,
     closeAuthModal,
+    syncAccountState,
     consumeCredits,
     setServerQuotaRemaining,
     saveDesign,

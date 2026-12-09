@@ -22,7 +22,7 @@ const faqs = [
   {
     question: 'Can I use AI-rendered lettering for Etsy, Shopify, or client logos?',
     answer:
-      'Yes. Starter Pass, Pro Studio, and Studio Max include a downloadable Commercial & Print-on-Demand (POD) Usage License Certificate.'
+      'Yes—commercial usage rights depend on the underlying font license (23 of our 24 hosted TTF fonts use SIL OFL or Apache 2.0). Dedicated Pro plans with downloadable Commercial & POD Usage License Certificates are launching soon.'
   }
 ]
 
@@ -42,11 +42,7 @@ export const generateMetadata = (): Metadata =>
     ]
   })
 
-export default function AiFontGeneratorPage({
-  searchParams
-}: {
-  searchParams?: { text?: string; font?: string }
-}) {
+export default function AiFontGeneratorPage() {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -79,10 +75,7 @@ export default function AiFontGeneratorPage({
         </p>
       </header>
 
-      <AiTextEffectStudio
-        initialText={searchParams?.text?.slice(0, 60) || 'OldFont'}
-        initialFontId={searchParams?.font || 'unifraktur'}
-      />
+      <AiTextEffectStudio initialText='OldFont' initialFontId='unifraktur' />
 
       <EraCopywriterWidget defaultEra='shakespearean' />
 

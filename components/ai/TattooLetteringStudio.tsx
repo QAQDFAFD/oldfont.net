@@ -5,6 +5,7 @@ import { Crown, FlipHorizontal, Sparkles, Upload } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
 import { trackFontEvent } from '@/lib/analytics'
 import { AI_CREDIT_COSTS } from '@/lib/billing'
+import { studioFontVariables } from '@/lib/fonts'
 import { formatDateAsRomanNumerals } from '@/lib/roman-numerals'
 import { downloadSvgFile, generateVectorSvgString, triggerDownload } from '@/lib/studio-export'
 import { LOCAL_FONT_FILE_BY_ID } from '@/lib/studio-presets'
@@ -105,14 +106,15 @@ export default function TattooLetteringStudio() {
       ctx.restore()
     }
 
-    // Resolve CSS variable font family
+    // Resolve CSS variable font family within the studio font scope
+    const host = canvas.parentElement ?? document.body
     const probe = document.createElement('span')
     probe.style.fontFamily = selectedFont.fontFamily
     probe.style.position = 'absolute'
     probe.style.visibility = 'hidden'
-    document.body.appendChild(probe)
+    host.appendChild(probe)
     const computedFamily = getComputedStyle(probe).fontFamily || 'serif'
-    document.body.removeChild(probe)
+    host.removeChild(probe)
 
     ctx.save()
     ctx.translate(width / 2, height / 2)
@@ -236,7 +238,7 @@ export default function TattooLetteringStudio() {
   }
 
   return (
-    <section className='rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6'>
+    <section className={`rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6 ${studioFontVariables ?? ''}`}>
       <div className='flex flex-wrap items-center justify-between gap-3 border-b border-brass/20 pb-4'>
         <div>
           <span className='inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass'>

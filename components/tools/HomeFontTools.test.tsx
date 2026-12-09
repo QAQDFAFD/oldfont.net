@@ -5,7 +5,8 @@ import FontDownloadLink from './FontDownloadLink'
 import HomeFontTools from './HomeFontTools'
 
 vi.mock('@/lib/fonts', () => ({
-  fontOptions: [{ id: 'unifraktur', label: 'Old English', fontFamily: 'serif' }]
+  fontOptions: [{ id: 'unifraktur', label: 'Old English', fontFamily: 'serif' }],
+  studioFontVariables: ''
 }))
 
 vi.mock('html-to-image', () => ({ toPng: vi.fn() }))

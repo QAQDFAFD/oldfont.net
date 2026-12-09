@@ -8,7 +8,7 @@ export default function SiteFooter() {
         <div className='grid gap-10 sm:grid-cols-2 lg:grid-cols-4'>
           <div>
             <div className='flex items-center gap-2.5'>
-              <img src='/logo-icon.svg' alt='OldFont.net' className='h-7 w-7 rounded-md' />
+              <img src='/logo-icon.svg' alt='OldFont.net' width={28} height={28} className='h-7 w-7 rounded-md' />
               <p className='font-display text-base font-semibold tracking-tight text-ink dark:text-ink-dark'>OldFont.net</p>
             </div>
             <p className='mt-3 text-sm leading-relaxed text-muted dark:text-muted-dark'>

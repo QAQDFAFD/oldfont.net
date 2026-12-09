@@ -10,7 +10,7 @@ import {
   getSessionFromRequest,
   setAuthSessionCookie
 } from '@/lib/ai-guard'
-import { getSupabaseAdminClient } from '@/lib/supabase'
+import { getSupabaseAdminClient } from '@/lib/supabase-admin'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 

@@ -48,7 +48,7 @@ export default function SiteHeader() {
       <Container>
         <div className='flex items-center justify-between gap-2 py-3'>
           <Link href='/' className='flex shrink-0 items-center gap-2.5'>
-            <img src='/logo-icon.svg' alt='OldFont.net Logo' className='h-8 w-8 rounded-lg shadow-sm md:h-9 md:w-9' />
+            <img src='/logo-icon.svg' alt='OldFont.net Logo' width={36} height={36} className='h-8 w-8 rounded-lg shadow-sm md:h-9 md:w-9' />
             <span className='font-display text-lg font-semibold tracking-tight text-ink md:text-xl dark:text-ink-dark'>
               OldFont<span className='text-brass'>.net</span>
             </span>
@@ -57,7 +57,7 @@ export default function SiteHeader() {
           {/* Desktop Navigation */}
           <nav aria-label='Primary' className='hidden items-center gap-1 lg:flex'>
             <div
-              className='relative'
+              className='group relative'
               onMouseEnter={() => setGeneratorsOpen(true)}
               onMouseLeave={() => setGeneratorsOpen(false)}
             >
@@ -65,13 +65,21 @@ export default function SiteHeader() {
                 type='button'
                 onClick={() => setGeneratorsOpen(prev => !prev)}
                 aria-expanded={generatorsOpen}
+                aria-controls='header-generators-menu'
                 className='inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-subtle dark:text-gray-200 dark:hover:bg-[#1c1b18]'
               >
                 <span>Generators</span>
                 <ChevronDown className='h-3.5 w-3.5 text-muted' />
               </button>
-              {generatorsOpen && (
-                <div className='absolute left-0 top-full w-64 rounded-xl border border-line-strong bg-white p-2 shadow-xl dark:border-line-dark dark:bg-paper-dark'>
+              <div
+                id='header-generators-menu'
+                className={`absolute left-0 top-full z-40 w-64 pt-1 transition-opacity duration-150 ${
+                  generatorsOpen
+                    ? 'pointer-events-auto visible opacity-100'
+                    : 'pointer-events-none invisible opacity-0 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100'
+                }`}
+              >
+                <div className='rounded-xl border border-line-strong bg-white p-2 shadow-xl dark:border-line-dark dark:bg-paper-dark'>
                   {generatorLinks.map(item => (
                     <Link
                       key={item.href}
@@ -92,7 +100,7 @@ export default function SiteHeader() {
                     </Link>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
 
             {topLinks.map(link => {
@@ -118,14 +126,29 @@ export default function SiteHeader() {
 
           {/* Right Controls: Credits / Pro / Auth / Theme */}
           <div className='flex items-center gap-2'>
-            <Link
-              href='/account'
-              className='hidden items-center gap-1.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-ink sm:inline-flex dark:border-line-dark dark:bg-paper-dark dark:text-ink-dark'
-              title='AI Credits & Studio Account'
-            >
-              <Sparkles className='h-3.5 w-3.5 text-brass' />
-              <span>{user.credits}</span>
-            </Link>
+            {user.email ? (
+              <Link
+                href='/account'
+                className='hidden items-center gap-1.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-ink sm:inline-flex dark:border-line-dark dark:bg-paper-dark dark:text-ink-dark'
+                title='AI Credits & Studio Account'
+              >
+                <Sparkles className='h-3.5 w-3.5 text-brass' />
+                <span>{user.credits}</span>
+              </Link>
+            ) : (
+              <button
+                type='button'
+                onClick={() =>
+                  openAuthModal('Sign in free with your email to unlock 5 daily DeepSeek AI credits.')
+                }
+                className='hidden items-center gap-1.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-ink sm:inline-flex dark:border-line-dark dark:bg-paper-dark dark:text-ink-dark'
+                title='5 free daily AI credits with free email sign-in'
+                aria-label={`${user.credits} free daily AI credits — sign in`}
+              >
+                <Sparkles className='h-3.5 w-3.5 text-brass' />
+                <span>{user.credits}</span>
+              </button>
+            )}
 
             {isPro ? (
               <Link
@@ -151,24 +174,26 @@ export default function SiteHeader() {
               </button>
             )}
 
-            <button
-              type='button'
-              onClick={user.email ? undefined : openAuthModal}
-              aria-label={user.email ? 'Account menu' : 'Sign in'}
-              className='hidden h-9 items-center gap-1 rounded-lg border border-brass/25 px-2.5 text-xs font-medium text-ink hover:bg-parchment md:inline-flex dark:text-gray-200 dark:hover:bg-gray-800'
-            >
-              {user.email ? (
-                <Link href='/account' className='inline-flex items-center gap-1'>
-                  <User className='h-3.5 w-3.5 text-brass' />
-                  <span>Account</span>
-                </Link>
-              ) : (
-                <>
-                  <User className='h-3.5 w-3.5 text-brass' />
-                  <span>Sign in</span>
-                </>
-              )}
-            </button>
+            {user.email ? (
+              <Link
+                href='/account'
+                aria-label='Account menu'
+                className='hidden h-9 items-center gap-1 rounded-lg border border-brass/25 px-2.5 text-xs font-medium text-ink hover:bg-parchment md:inline-flex dark:text-gray-200 dark:hover:bg-gray-800'
+              >
+                <User className='h-3.5 w-3.5 text-brass' />
+                <span>Account</span>
+              </Link>
+            ) : (
+              <button
+                type='button'
+                onClick={openAuthModal}
+                aria-label='Sign in'
+                className='hidden h-9 items-center gap-1 rounded-lg border border-brass/25 px-2.5 text-xs font-medium text-ink hover:bg-parchment md:inline-flex dark:text-gray-200 dark:hover:bg-gray-800'
+              >
+                <User className='h-3.5 w-3.5 text-brass' />
+                <span>Sign in</span>
+              </button>
+            )}
 
             <button
               type='button'
@@ -228,13 +253,26 @@ export default function SiteHeader() {
                   </Link>
                 )
               })}
-              <Link
-                href='/account'
-                onClick={() => setMobileMenuOpen(false)}
-                className='rounded-lg bg-parchment px-3 py-2 text-sm font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'
-              >
-                Account ({user.credits} Credits)
-              </Link>
+              {user.email ? (
+                <Link
+                  href='/account'
+                  onClick={() => setMobileMenuOpen(false)}
+                  className='rounded-lg bg-parchment px-3 py-2 text-sm font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'
+                >
+                  Account ({user.credits} Credits)
+                </Link>
+              ) : (
+                <button
+                  type='button'
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    openAuthModal('Sign in free with your email to unlock 5 daily DeepSeek AI credits.')
+                  }}
+                  className='rounded-lg bg-parchment px-3 py-2 text-left text-sm font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'
+                >
+                  Sign in ({user.credits} Free AI Credits)
+                </button>
+              )}
             </div>
           </nav>
         )}

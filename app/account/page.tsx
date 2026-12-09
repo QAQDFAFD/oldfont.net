@@ -1,9 +1,25 @@
 import type { Metadata } from 'next'
 import AccountDashboard from '@/components/billing/AccountDashboard'
+import { pageUrl } from '@/lib/site'
+
+const url = pageUrl('/account')
 
 export const metadata: Metadata = {
   title: 'Studio Account & Billing',
-  description: 'Manage your OldFont Studio subscription, AI credits, saved typography drafts, and commercial license certificates.',
+  description:
+    'Manage your OldFont Studio session, daily AI credits, saved typography drafts, and license settings.',
+  alternates: {
+    canonical: url
+  },
+  openGraph: {
+    type: 'website',
+    url,
+    siteName: 'OldFont.net',
+    locale: 'en_US',
+    title: 'Studio Account & Billing | OldFont.net',
+    description:
+      'Manage your OldFont Studio session, daily AI credits, saved typography drafts, and license settings.'
+  },
   robots: {
     index: false,
     follow: false

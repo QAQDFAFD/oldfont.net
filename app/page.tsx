@@ -12,11 +12,13 @@ import { applicationSchema, breadcrumbSchema, organizationSchema, websiteSchema,
 import { HOME_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Old Font Generator – Vintage Text Copy & Paste, Tattoo Fonts & AI Studio' },
+  title: { absolute: 'Old Font Generator – Old English & Vintage Text Copy & Paste' },
   description:
-    'Free old font generator: copy & paste 18 Old English, script & typewriter Unicode styles, preview 50+ vintage fonts, or render AI gold-foil effects, tattoo stencils & Vector SVG.',
+    'Free old font generator: copy & paste 18 Old English, script & typewriter Unicode styles, preview 50+ vintage fonts, download 24 TTF files, or export PNG & Vector SVG.',
   keywords: [
     'old font generator',
+    'old english font generator',
+    'old english font text generator copy and paste',
     'old fonts online',
     'old fonts generator',
     'old font',
@@ -45,14 +47,15 @@ export const metadata: Metadata = {
     url: HOME_URL,
     siteName: 'OldFont.net',
     locale: 'en_US',
-    title: 'Old Font Generator – Vintage Text, Tattoo Fonts & AI Typography Studio',
-    description: 'Copy & paste 18 vintage Unicode styles, preview 50+ old fonts, or export 4K transparent PNG, Vector SVG & AI text effects.',
+    title: 'Old Font Generator – Old English & Vintage Text Copy & Paste',
+    description:
+      'Copy & paste 18 Old English & vintage Unicode styles, preview 50+ old fonts, download 24 free TTF files, or export PNG & SVG.',
     images: [
       {
         url: '/og/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'OldFont.net - Old Font Generator & Vintage AI Studio'
+        alt: 'OldFont.net - Old Font Generator & Old English Text Studio'
       }
     ]
   }
@@ -61,7 +64,8 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: 'Is OldFont.net free to use?',
-    answer: 'Yes. Copying all 18 Unicode styles, previewing 50+ fonts, exporting standard PNGs, getting 5 free daily AI tries (with free email sign-in), and downloading 24 TTF fonts are free. Optional Starter Pass ($4.99) and Pro Studio plans unlock 4K transparent PNGs, Vector SVG, thermal tattoo stencils, and higher AI credit limits.'
+    answer:
+      'Yes. Copying all 18 Unicode styles, previewing 50+ fonts, exporting standard 2x PNGs, and downloading 24 TTF fonts are free with no account required. Signing in free with your email unlocks 5 daily DeepSeek AI generations; paid Pro subscription plans are currently paused and launching soon.'
   },
   {
     question: 'How do I copy and paste Old English text?',
@@ -189,13 +193,22 @@ const STYLE_DIRECTORY = [
     font: 'font-display'
   },
   {
-    href: '/free-old-fonts-download',
+    href: '/retro-font-generator',
     code: '12',
+    glyph: '70s',
+    tag: 'Poster & Arcade',
+    title: 'Retro Font Generator',
+    desc: '1960s–80s concert posters, western diner boards & arcade titles',
+    font: 'font-display'
+  },
+  {
+    href: '/free-old-fonts-download',
+    code: '13',
     glyph: 'TTF',
     tag: 'SIL OFL Free',
     title: '24 Direct TTF Downloads',
     desc: 'Preview live and download verified SIL OFL TTF font files',
-    font: 'font-gothic'
+    font: 'font-display'
   }
 ] as const
 
@@ -205,20 +218,12 @@ export default function HomePage() {
     '@graph': [
       websiteSchema(),
       organizationSchema(),
-      {
-        ...applicationSchema({
-          name: 'OldFont.net',
-          url: HOME_URL,
-          description:
-            'Free old font generator: type once to copy & paste Old English, old letter script and typewriter text, or preview 50+ gothic, vintage and old internet fonts and save a PNG. No sign-up.'
-        }),
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD'
-        },
-        isAccessibleForFree: true
-      },
+      applicationSchema({
+        name: 'OldFont.net',
+        url: HOME_URL,
+        description:
+          'Free old font generator: copy & paste 18 Old English, script and typewriter Unicode styles, preview 50+ vintage and old internet fonts, download 24 TTF files, and export PNGs with no sign-up.'
+      }),
       breadcrumbSchema([{ name: 'Home', url: HOME_URL }]),
       faqSchema(faqs)
     ]
@@ -230,43 +235,34 @@ export default function HomePage() {
 
       <div className='relative z-10 space-y-16 pb-20'>
         <div className='space-y-7 pt-6 sm:space-y-8 sm:pt-9'>
-          {/* Split Hero: Headline + Intent Navigation on Left, Live Animated Reel on Right (desktop) */}
+          {/* Split Hero: Headline + Intent Navigation on Left, Single Responsive Live Reel on Right */}
           <section className='grid gap-6 lg:grid-cols-12 lg:items-center'>
             <div className='space-y-4 text-center lg:col-span-6 lg:text-left'>
               <p className='inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted dark:border-line-dark dark:bg-paper-dark dark:text-muted-dark'>
                 <span className='h-1.5 w-1.5 rounded-full bg-brass' />
                 Specimen No. 01 · Archival Type Studio
               </p>
-              <h1 className='font-gothic text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl xl:text-[2.85rem] dark:text-ink-dark'>
-                Old Font Generator &amp; Vintage AI Typography Studio
+              <h1 className='font-display text-3xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-4xl xl:text-[2.85rem] dark:text-ink-dark'>
+                Old Font Generator – Old English &amp; Vintage Text
               </h1>
               <p className='mx-auto max-w-xl text-sm leading-relaxed text-muted sm:text-base lg:mx-0 dark:text-muted-dark'>
-                Type once to copy 18 vintage Unicode styles, preview 50+ historical fonts, or create AI foil effects, tattoo skin try-ons, and print-ready Vector SVGs.
+                Type once to copy &amp; paste 18 Old English and vintage Unicode styles, preview 50+ historical fonts, download 24 free TTF files, or export crisp PNG &amp; Vector SVG lettering.
               </p>
               <IntentQuickBar compact />
             </div>
 
-            <div className='hidden lg:col-span-6 lg:block'>
+            <div className='lg:col-span-6'>
               <HeroLiveReel />
             </div>
           </section>
 
-          {/* Instant tool right below split hero (above fold on desktop, first interactive element on mobile) */}
-          <HomeFontTools
-            middleSlot={
-              <div className='lg:hidden'>
-                <HeroLiveReel />
-              </div>
-            }
-          />
+          {/* Instant tool right below split hero */}
+          <HomeFontTools />
         </div>
 
         {/* Features Grid */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' }}
-            className='grid gap-5 md:grid-cols-3'
-          >
+          <section className='grid gap-5 md:grid-cols-3'>
             {[
               {
                 index: '01',
@@ -304,10 +300,7 @@ export default function HomePage() {
 
         {/* Why Use Old Font Generator */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' }}
-            className='rounded-2xl border border-line bg-white p-7 shadow-soft md:p-10 dark:border-line-dark dark:bg-paper-dark'
-          >
+          <section className='rounded-2xl border border-line bg-white p-7 shadow-soft md:p-10 dark:border-line-dark dark:bg-paper-dark'>
             <div className='mx-auto max-w-3xl space-y-8'>
               <div className='border-b border-line pb-6 text-center dark:border-line-dark'>
                 <p className='font-mono text-[11px] uppercase tracking-[0.16em] text-brass'>Foundry Capabilities</p>
@@ -350,12 +343,9 @@ export default function HomePage() {
 
         {/* Specimen Index Directory */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 680px' }}
-            className='space-y-8'
-          >
+          <section className='space-y-8'>
             <div className='text-center'>
-              <p className='font-mono text-[11px] uppercase tracking-[0.16em] text-brass'>Catalog · 12 Specialized Studios</p>
+              <p className='font-mono text-[11px] uppercase tracking-[0.16em] text-brass'>Catalog · {STYLE_DIRECTORY.length} Specialized Studios</p>
               <h2 className='font-unifraktur mt-1 text-3xl font-semibold text-ink dark:text-ink-dark'>
                 Choose Your Style
               </h2>
@@ -404,10 +394,7 @@ export default function HomePage() {
 
         {/* Popular Font Categories */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 280px' }}
-            className='space-y-6'
-          >
+          <section className='space-y-6'>
             <div className='text-center'>
               <h2 className='font-cinzel text-3xl font-semibold text-ink dark:text-ink-dark'>
                 Popular Font Styles
@@ -432,9 +419,9 @@ export default function HomePage() {
                 },
                 {
                   title: 'Antique Font Generator',
-                  desc: 'Beautiful antique and vintage fonts for elegant, old-fashioned designs. Perfect for wedding invitations and formal documents.',
-                  link: '/free-old-fonts-download',
-                  font: 'font-cinzel'
+                  desc: 'Beautiful antique and vintage serif fonts for elegant, old-fashioned designs. Perfect for wedding invitations and formal documents.',
+                  link: '/vintage-font-generator',
+                  font: 'font-display'
                 }
               ] as const).map(feature => (
                 <Link
@@ -454,10 +441,7 @@ export default function HomePage() {
 
         {/* About Section */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 380px' }}
-            className='rounded-2xl border border-line bg-white p-7 shadow-soft md:p-10 dark:border-line-dark dark:bg-paper-dark'
-          >
+          <section className='rounded-2xl border border-line bg-white p-7 shadow-soft md:p-10 dark:border-line-dark dark:bg-paper-dark'>
             <div className='mx-auto max-w-3xl space-y-6'>
               <div className='text-center'>
                 <h2 className='font-display text-3xl font-semibold text-ink dark:text-ink-dark'>
@@ -500,10 +484,7 @@ export default function HomePage() {
 
         {/* FAQ Section */}
         <RevealOnScroll>
-          <section
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 480px' }}
-            className='mx-auto max-w-3xl space-y-6'
-          >
+          <section className='mx-auto max-w-3xl space-y-6'>
             <h2 className='font-display text-center text-3xl font-semibold text-ink dark:text-ink-dark'>
               Frequently Asked Questions
             </h2>

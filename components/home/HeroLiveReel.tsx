@@ -55,30 +55,26 @@ const LIVE_TYPING = 'Blackstone Brew'
 export default function HeroLiveReel() {
   const [active, setActive] = useState(0)
   const [playing, setPlaying] = useState(true)
-  const [typedLen, setTypedLen] = useState(LIVE_TYPING.length)
 
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setPlaying(false)
+      return
+    }
     if (!playing) return
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
       setActive(prev => (prev + 1) % SCENES.length)
-    }, 4500)
+    }, 5000)
     return () => window.clearInterval(timer)
   }, [playing])
 
-  useEffect(() => {
-    if (active !== 0) {
-      setTypedLen(LIVE_TYPING.length)
-      return
-    }
-    setTypedLen(4)
-    const typer = window.setInterval(() => {
-      setTypedLen(prev => (prev < LIVE_TYPING.length ? prev + 1 : prev))
-    }, 80)
-    return () => window.clearInterval(typer)
-  }, [active])
-
   const scene = SCENES[active]
-  const typedText = LIVE_TYPING.slice(0, typedLen)
+  const typedText = LIVE_TYPING
 
   return (
     <aside

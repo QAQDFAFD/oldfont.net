@@ -5,7 +5,7 @@ import FontPreview from './FontPreview'
 import FontControls from './FontControls'
 import { useUser } from '@/components/providers/UserProvider'
 import { trackFontEvent } from '@/lib/analytics'
-import { fontOptions, type FontOption } from '@/lib/fonts'
+import { fontOptions, studioFontVariables, type FontOption } from '@/lib/fonts'
 import { downloadLicenseCertificate } from '@/lib/license-certificate'
 import { clamp, escapeHtml, getExportTextColor, sanitizeHexColor } from '@/lib/sanitize'
 import { downloadSvgFile, generateVectorSvgString, triggerDownload } from '@/lib/studio-export'
@@ -419,7 +419,7 @@ export default function FontGeneratorTool({
   }, [hasProExports, openPaywall, selectedFont.label, text, user.email, user.plan])
 
   return (
-    <section className='grid gap-6 lg:grid-cols-2'>
+    <section className={`grid gap-6 lg:grid-cols-2 ${studioFontVariables ?? ''}`}>
       <FontControls
         text={text}
         setText={setText}

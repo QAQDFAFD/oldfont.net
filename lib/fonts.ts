@@ -1,11 +1,8 @@
 import {
-  Inter,
-  Cormorant_Garamond,
   Cormorant_Unicase,
   Cinzel,
   Cinzel_Decorative,
   UnifrakturCook,
-  UnifrakturMaguntia,
   Special_Elite,
   MedievalSharp,
   Pirata_One,
@@ -45,25 +42,15 @@ import {
   Silkscreen
 } from 'next/font/google'
 import localFont from 'next/font/local'
+import { bodyFont, displayFont, coreFontVariables } from '@/lib/core-fonts'
 
-// Preload only the face used for body text. Other faces load when a preview applies them.
-export const bodyFont = Inter({
-  subsets: ['latin'],
-  variable: '--font-body',
-  preload: true
-})
-
-export const displayFont = Cormorant_Garamond({
-  preload: false,
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display'
-})
+export { bodyFont, displayFont, coreFontVariables }
 
 export const gothicFont = Cinzel_Decorative({
   preload: false,
   subsets: ['latin'],
-  weight: ['400', '700', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-gothic'
 })
 
@@ -71,6 +58,7 @@ export const blackletterFont = UnifrakturCook({
   preload: false,
   subsets: ['latin'],
   weight: '700',
+  display: 'swap',
   variable: '--font-blackletter'
 })
 
@@ -78,6 +66,7 @@ export const typewriterFont = Special_Elite({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-typewriter'
 })
 
@@ -101,6 +90,7 @@ export const medievalFont = MedievalSharp({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-medieval'
 })
 
@@ -108,6 +98,7 @@ export const pirataFont = Pirata_One({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-pirata'
 })
 
@@ -123,6 +114,7 @@ export const almendraFont = Almendra_SC({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-almendra'
 })
 
@@ -130,6 +122,7 @@ export const almendraRegularFont = Almendra({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-almendra-regular'
 })
 
@@ -137,6 +130,7 @@ export const almendraDisplayFont = Almendra_Display({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-almendra-display'
 })
 
@@ -144,6 +138,7 @@ export const cormorantUnicaseFont = Cormorant_Unicase({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-cormorant-unicase'
 })
 
@@ -151,20 +146,15 @@ export const cinzelFont = Cinzel({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-cinzel'
-})
-
-export const unifrakturMaguntiaGoogleFont = UnifrakturMaguntia({
-  preload: false,
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-unifraktur-maguntia-google'
 })
 
 export const texturinaFont = Texturina({
   preload: false,
   subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-texturina'
 })
 
@@ -172,27 +162,31 @@ export const uncialAntiquaFont = Uncial_Antiqua({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-uncial-antiqua'
 })
 
 export const inknutAntiquaFont = Inknut_Antiqua({
   preload: false,
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-inknut-antiqua'
 })
 
 export const grenzeFont = Grenze({
   preload: false,
   subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-grenze'
 })
 
 export const grenzeGotischFont = Grenze_Gotisch({
   preload: false,
   subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-grenze-gotisch'
 })
 
@@ -200,6 +194,7 @@ export const astlochFont = Astloch({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-astloch'
 })
 
@@ -207,6 +202,7 @@ export const bokorFont = Bokor({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-bokor'
 })
 
@@ -214,6 +210,7 @@ export const germaniaOneFont = Germania_One({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-germania-one'
 })
 
@@ -221,6 +218,7 @@ export const metamorphousFont = Metamorphous({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-metamorphous'
 })
 
@@ -228,6 +226,7 @@ export const ryeFont = Rye({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-rye'
 })
 
@@ -235,6 +234,7 @@ export const sancreekFont = Sancreek({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-sancreek'
 })
 
@@ -242,6 +242,7 @@ export const abrilFatfaceFont = Abril_Fatface({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-abril-fatface'
 })
 
@@ -249,6 +250,7 @@ export const crimsonTextFont = Crimson_Text({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-crimson-text'
 })
 
@@ -256,6 +258,7 @@ export const ebGaramondFont = EB_Garamond({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-eb-garamond'
 })
 
@@ -263,6 +266,7 @@ export const libreBaskervilleFont = Libre_Baskerville({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-libre-baskerville'
 })
 
@@ -270,6 +274,7 @@ export const merriweatherFont = Merriweather({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-merriweather'
 })
 
@@ -277,6 +282,7 @@ export const playfairDisplayFont = Playfair_Display({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-playfair-display'
 })
 
@@ -284,6 +290,7 @@ export const arvoFont = Arvo({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-arvo'
 })
 
@@ -291,27 +298,31 @@ export const loraFont = Lora({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-lora'
 })
 
 export const rokkittFont = Rokkitt({
   preload: false,
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-rokkitt'
 })
 
 export const josefinSlabFont = Josefin_Slab({
   preload: false,
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-josefin-slab'
 })
 
 export const cardoFont = Cardo({
   preload: false,
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-cardo'
 })
 
@@ -319,6 +330,7 @@ export const vollkornFont = Vollkorn({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-vollkorn'
 })
 
@@ -326,6 +338,7 @@ export const eagleLakeFont = Eagle_Lake({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-eagle-lake'
 })
 
@@ -333,6 +346,7 @@ export const jimNightshadeFont = Jim_Nightshade({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-jim-nightshade'
 })
 
@@ -340,6 +354,7 @@ export const meddonFont = Meddon({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-meddon'
 })
 
@@ -347,6 +362,7 @@ export const monsieurLaDoulaiseFont = Monsieur_La_Doulaise({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-monsieur-la-doulaise'
 })
 
@@ -354,6 +370,7 @@ export const vt323Font = VT323({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-vt323'
 })
 
@@ -361,13 +378,15 @@ export const pressStartFont = Press_Start_2P({
   preload: false,
   subsets: ['latin'],
   weight: '400',
+  display: 'swap',
   variable: '--font-press-start'
 })
 
 export const silkscreenFont = Silkscreen({
   preload: false,
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: '400',
+  display: 'swap',
   variable: '--font-silkscreen'
 })
 
@@ -433,12 +452,11 @@ export const fontOptions: FontOption[] = [
   { id: 'impact', label: 'Impact (System)', fontFamily: "Impact, 'Arial Black', sans-serif" }
 ]
 
-export const fontVariables = [
-  bodyFont.variable,
-  displayFont.variable,
+export const studioFontVariables = [
   gothicFont.variable,
   blackletterFont.variable,
   typewriterFont.variable,
+  oldEnglishishFont.variable,
   medievalFont.variable,
   pirataFont.variable,
   fellEnglishFont.variable,
@@ -448,7 +466,6 @@ export const fontVariables = [
   cormorantUnicaseFont.variable,
   cinzelFont.variable,
   unifrakturMaguntiaFont.variable,
-  unifrakturMaguntiaGoogleFont.variable,
   texturinaFont.variable,
   uncialAntiquaFont.variable,
   inknutAntiquaFont.variable,
@@ -480,3 +497,5 @@ export const fontVariables = [
   pressStartFont.variable,
   silkscreenFont.variable
 ].join(' ')
+
+export const fontVariables = [coreFontVariables, studioFontVariables].join(' ')

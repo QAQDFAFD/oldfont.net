@@ -5,7 +5,7 @@ import { Crown, Download, Sparkles } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
 import { trackFontEvent } from '@/lib/analytics'
 import { AI_CREDIT_COSTS } from '@/lib/billing'
-import { fontOptions } from '@/lib/fonts'
+import { fontOptions, studioFontVariables } from '@/lib/fonts'
 import { downloadSvgFile, generateVectorSvgString, triggerDownload } from '@/lib/studio-export'
 import { LOCAL_FONT_FILE_BY_ID, type FrameMode } from '@/lib/studio-presets'
 
@@ -130,7 +130,7 @@ export default function VintageLogoComposer() {
   }
 
   return (
-    <section className='rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6'>
+    <section className={`rounded-2xl border border-brass/35 bg-white p-5 shadow-soft dark:bg-gray-900 sm:p-6 ${studioFontVariables ?? ''}`}>
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-brass/20 pb-4'>
         <div>
           <span className='inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass'>

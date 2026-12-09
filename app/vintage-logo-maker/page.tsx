@@ -11,7 +11,7 @@ const faqs = [
   {
     question: 'Can I sell shirts, mugs, or Etsy products made with Vintage Logo Maker?',
     answer:
-      'Yes. Upgrade to Pro Studio, Studio Max, or grab the $4.99 Starter Pass to export 300 DPI print PNGs, outlined Vector SVGs, and download a Commercial & Print-on-Demand (POD) License Certificate.'
+      'Yes—commercial rights follow the license of the underlying open-source font (23 of our 24 hosted TTF fonts carry SIL OFL 1.1 or Apache 2.0 licenses). Paid Pro tiers with downloadable Commercial & POD License Certificates and 4K/Vector exports are currently paused and launching soon.'
   },
   {
     question: 'What vintage styles can I create here?',
