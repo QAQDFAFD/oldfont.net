@@ -6,7 +6,7 @@ import { ImageIcon, Search, Sparkles } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
 import { trackFontEvent } from '@/lib/analytics'
 import { AI_CREDIT_COSTS } from '@/lib/billing'
-import { fontOptions } from '@/lib/fonts'
+import { fontOptions, studioFontVariables } from '@/lib/fonts'
 import type { MatchedFontResult } from '@/lib/font-matcher'
 
 const SAMPLE_CLUES = [
@@ -72,7 +72,7 @@ export default function FontIdentifierTool() {
   }
 
   return (
-    <section className='space-y-6 rounded-2xl border border-line bg-white p-5 shadow-soft dark:border-line-dark dark:bg-paper-dark sm:p-6'>
+    <section className={`space-y-6 rounded-2xl border border-line bg-white p-5 shadow-soft dark:border-line-dark dark:bg-paper-dark sm:p-6 ${studioFontVariables ?? ''}`}>
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4 dark:border-line-dark'>
         <div>
           <span className='inline-flex items-center gap-1 rounded-full bg-parchment px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brass dark:bg-[#1c1b18]'>
@@ -211,7 +211,7 @@ export default function FontIdentifierTool() {
                       </div>
                       <div className='flex gap-2 text-xs font-semibold'>
                         <Link
-                          href={`/ai-font-generator?font=${encodeURIComponent(match.fontId)}`}
+                          href={{ pathname: '/ai-font-generator', hash: `font=${encodeURIComponent(match.fontId)}` }}
                           className='rounded-md bg-brass px-2.5 py-1 text-white hover:bg-brass/90'
                         >
                           Style in AI Studio

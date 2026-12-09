@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
+import Link from 'next/link'
 import { Bookmark, Crown, FileCheck2, Sparkles, Upload } from 'lucide-react'
 import type { FontOption } from '@/lib/fonts'
 import {
@@ -241,7 +242,7 @@ export default function FontControls({
                   className='text-base'
                 >
                   {filteredFonts.map(option => (
-                    <option key={option.id} value={option.id} style={{ fontFamily: option.fontFamily }}>
+                    <option key={option.id} value={option.id}>
                       {option.label}
                     </option>
                   ))}
@@ -565,12 +566,15 @@ export default function FontControls({
             >
               <FileCheck2 className='h-3.5 w-3.5' /> Commercial / POD Certificate
             </button>
-            <a
-              href={`/ai-font-generator?text=${encodeURIComponent(text.slice(0, 80))}&font=${encodeURIComponent(selectedFont.id)}`}
+            <Link
+              href={{
+                pathname: '/ai-font-generator',
+                hash: `text=${encodeURIComponent(text.slice(0, 80))}&font=${encodeURIComponent(selectedFont.id)}`
+              }}
               className='inline-flex items-center gap-1 font-semibold text-brass underline underline-offset-4'
             >
               <Sparkles className='h-3.5 w-3.5' /> Render AI Gold / Wood / Chrome →
-            </a>
+            </Link>
           </div>
 
           {copySuccess && (

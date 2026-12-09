@@ -27,9 +27,9 @@ const secondaryKeywords = [
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Free Old Fonts Download – 24 Direct Old English, Gothic & Vintage TTF Files',
+    title: 'Free Old Fonts Download – Old English & Antique TTF',
     description:
-      'Download 24 real Old English, blackletter, gothic, typewriter, calligraphy, and antique serif TTF font files directly with SIL Open Font / Apache commercial licenses. Preview live with your own text.',
+      'Download 24 free Old English, antique, gothic, typewriter, calligraphy, and vintage serif .TTF font files directly with SIL Open Font & Apache 2.0 licenses.',
     url,
     keywords: [primaryKeyword, ...secondaryKeywords]
   })
@@ -117,7 +117,10 @@ export default function FreeFontsDownloadPage() {
         </p>
       </header>
 
-      <FontDownloadCatalog />
+      <section className='space-y-4'>
+        <h2 className='text-2xl font-semibold text-ink'>Direct Download Fonts</h2>
+        <FontDownloadCatalog />
+      </section>
 
       <section className='rounded-2xl border border-brass/30 bg-gradient-to-br from-parchment/50 to-white p-8'>
         <h2 className='mb-6 text-2xl font-semibold text-ink'>How to Install Downloaded TTF Fonts</h2>

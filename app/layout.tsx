@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import '@/styles/globals.css'
-import { fontVariables } from '@/lib/fonts'
+import { coreFontVariables } from '@/lib/core-fonts'
+import { HOME_URL } from '@/lib/site'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { UserProvider } from '@/components/providers/UserProvider'
 import SiteHeader from '@/components/layout/SiteHeader'
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://oldfont.net/',
+    url: HOME_URL,
     title: 'OldFont.net – Old Font Generator & Vintage AI Typography Studio',
     description:
       'Copy & paste 18 vintage Unicode text styles, preview 50+ fonts, try tattoos on skin, and export PNG/SVG.',
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang='en' className={fontVariables}>
+    <html lang='en' className={coreFontVariables}>
       <body className='min-h-screen bg-parchment text-ink dark:bg-parchment-dark dark:text-ink-dark transition-colors duration-300'>
         <ThemeProvider>
           <UserProvider>

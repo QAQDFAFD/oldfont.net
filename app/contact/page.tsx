@@ -6,29 +6,34 @@ import { pageUrl } from '@/lib/site'
 
 const url = pageUrl('/contact')
 
-export const generateMetadata = (): Metadata =>
-  buildToolMetadata({
-    title: 'Contact',
-    description: 'How to reach OldFont.net. A public email address, phone number, or social account has not been published yet.',
+export const generateMetadata = (): Metadata => ({
+  ...buildToolMetadata({
+    title: 'Contact & Support Information',
+    description:
+      'Support availability and documentation links for OldFont.net. A public support email address is not published at this time.',
     url
-  })
+  }),
+  robots: {
+    index: false,
+    follow: true
+  }
+})
 
 export default function ContactPage() {
   return (
-    <InfoPage title='Contact'>
+    <InfoPage title='Contact & Support Information'>
       <p>
-        OldFont.net does not publish an email address, phone number, postal address, or social account. Please do not send personal information to an address you found elsewhere under this name.
+        OldFont.net does not currently publish a public support email address, phone number, postal address, or official social media inbox. Please do not send personal information or payment details to any external address claiming to represent OldFont.net.
       </p>
-      <div className='rounded-lg border border-dashed border-brass/60 bg-white p-5'>
-        <p className='font-semibold text-ink'>Placeholder</p>
-        <p className='mt-2'>
-          Add a monitored email address or contact form here before asking visitors to write in. This box is a placeholder, not a working inbox.
-        </p>
-      </div>
       <p>
-        For how the tools behave, start with <Link className='underline underline-offset-4' href='/about'>About</Link>,{' '}
-        <Link className='underline underline-offset-4' href='/privacy'>Privacy</Link>, and{' '}
-        <Link className='underline underline-offset-4' href='/terms'>Terms</Link>.
+        All core font generators, Unicode copy-and-paste styles, 2× PNG exports, and 24 direct <code>.ttf</code> downloads run directly in your browser without requiring support or an account. Paid subscription billing is currently paused while checkout is finalized, so no paid charges are active.
+      </p>
+      <p>
+        For details on how the tools work, font licenses, and privacy practices, please review{' '}
+        <Link className='underline underline-offset-4' href='/about'>About OldFont.net</Link>,{' '}
+        <Link className='underline underline-offset-4' href='/free-old-fonts-download'>Font Downloads &amp; Licenses</Link>,{' '}
+        <Link className='underline underline-offset-4' href='/privacy'>Privacy Policy</Link>, and{' '}
+        <Link className='underline underline-offset-4' href='/terms'>Terms of Use</Link>.
       </p>
     </InfoPage>
   )

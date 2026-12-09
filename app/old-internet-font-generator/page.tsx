@@ -4,6 +4,7 @@ import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
 import { applicationSchema, breadcrumbSchema, faqSchema } from '@/lib/schema'
+import { HOME_URL } from '@/lib/site'
 
 const url = 'https://oldfont.net/old-internet-font-generator'
 
@@ -37,7 +38,7 @@ export const generateMetadata = (): Metadata => buildToolMetadata({
 export default function OldInternetFontGeneratorPage() {
   const schema = { '@context': 'https://schema.org', '@graph': [
     applicationSchema({ name: 'Old Internet Font Generator', url, description: 'Preview 1990s and 2000s web fonts and pixel computer fonts, copy retro Unicode text or export PNG images.' }),
-    breadcrumbSchema([{ name: 'Home', url: 'https://oldfont.net/' }, { name: 'Old Internet Font Generator', url }]),
+    breadcrumbSchema([{ name: 'Home', url: HOME_URL }, { name: 'Old Internet Font Generator', url }]),
     faqSchema(faqs)
   ] }
 

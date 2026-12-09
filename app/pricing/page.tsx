@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import PricingSection from '@/components/billing/PricingSection'
 import { buildToolMetadata } from '@/lib/seo'
 import { breadcrumbSchema, faqSchema } from '@/lib/schema'
@@ -11,32 +10,32 @@ const faqs = [
   {
     question: 'Do I have to pay to copy Old English text or export standard PNGs?',
     answer:
-      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, downloading our 24 hosted TTF files, and exporting standard PNGs remain 100% free with no account required. Plus, you get 5 free daily AI generations with free email sign-in.'
+      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, downloading our 24 hosted TTF files, and exporting standard 2x PNGs remain 100% free with no account required. Free email sign-in also includes 5 free daily AI generations.'
   },
   {
-    question: 'What is the difference between the $4.99 Starter Pass and Pro Studio?',
+    question: 'Are paid Starter Pass and Pro Studio plans available to buy right now?',
     answer:
-      'The Starter Pass is a one-time $4.99 purchase with zero recurring billing—ideal for a tattoo stencil, wedding invitation, or one-off logo. Pro Studio ($9.99/mo or $69/yr) gives unlimited 4K/Vector exports, 300 monthly AI credits, cloud drafts, and commercial POD certificates.'
+      'Paid checkout is temporarily paused while we finalize our subscription billing setup, so no charges are active yet. You can review the planned tiers below and use all free tools plus 5 daily AI credits immediately.'
   },
   {
-    question: 'Can I use Pro & Studio exports on Etsy, Shopify, or Printful?',
+    question: 'Can I use the free downloadable TTF fonts for commercial projects or Etsy?',
     answer:
-      'Yes. Both Pro Studio and Studio / POD Max include a downloadable Commercial & Print-on-Demand License Certificate covering apparel, mugs, stickers, logos, and client design work.'
+      'Yes for 23 of the 24 hosted TTF fonts, which carry the SIL Open Font License (1.1) or Apache License 2.0. Check each font card on the Free Old Fonts Download page for exact license notes.'
   },
   {
-    question: 'Can I cancel my monthly or annual subscription anytime?',
+    question: 'What will planned Pro Studio and Starter Pass tiers include once billing launches?',
     answer:
-      'Yes. Manage or cancel your subscription in one click from your Account billing portal at any time—no hidden lock-in.'
+      'When paid checkout opens, planned upgrades will add 4K transparent PNG exports, outlined Vector SVGs, mirrored thermal tattoo stencils, higher monthly AI credit allowances, and downloadable Commercial & POD License Certificates.'
   }
 ]
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Pricing – Free Tools, $4.99 Starter Pass & Pro AI Typography Studio',
+    title: 'Pricing & Plans – Free Tools & Upcoming Pro Studio',
     description:
-      'Start free forever or upgrade to OldFont Studio Pro ($5.75/mo billed annually) or $4.99 one-time Starter Pass for 4K transparent PNGs, Vector SVGs, Tattoo Stencils & AI text effects.',
+      'Use OldFont.net free with no sign-up for 18 Unicode styles, 50+ fonts, 2x PNGs, and 24 TTF downloads, plus 5 free daily AI tries. Paid Pro plans are launching soon.',
     url,
-    keywords: ['oldfont pricing', 'vector svg font generator pro', 'commercial pod font license', 'ai font studio pricing']
+    keywords: ['oldfont pricing', 'free old font generator', 'ai font studio plans', 'vector svg font studio']
   })
 
 export default function PricingPage() {
@@ -54,12 +53,12 @@ export default function PricingPage() {
   return (
     <div className='space-y-12 pb-16 pt-6'>
       <header className='mx-auto max-w-3xl space-y-3 text-center'>
-        <p className='text-xs font-semibold uppercase tracking-widest text-brass'>Simple, Transparent Pricing</p>
+        <p className='text-xs font-semibold uppercase tracking-widest text-brass'>Free Today · Paid Plans Launching Soon</p>
         <h1 className='font-display text-3xl font-bold text-ink sm:text-5xl'>
-          Free for Everyday Text. Pro for Print, Tattoos &amp; Brands.
+          Free for Everyday Text. Planned Pro Tiers for Print &amp; Brands.
         </h1>
         <p className='text-base text-gray-700 sm:text-lg'>
-          Keep copying Unicode fonts and exporting standard PNGs for free—or unlock 4K transparent PNGs, outlined Vector SVGs, thermal tattoo stencils, AI textures, and commercial POD licensing.
+          Copy 18 Unicode styles, preview 50+ vintage fonts, export standard 2× PNGs, and download 24 TTF files free with no account—plus 5 free daily AI credits with email sign-in while paid billing is finalized.
         </p>
       </header>
 
@@ -67,16 +66,16 @@ export default function PricingPage() {
 
       {/* Comparison Matrix */}
       <section className='space-y-4'>
-        <h2 className='text-center text-2xl font-semibold text-ink'>Plan Comparison</h2>
+        <h2 className='text-center text-2xl font-semibold text-ink'>Current Free Tier vs. Planned Paid Tiers</h2>
         <div className='overflow-x-auto rounded-2xl border border-brass/30 bg-white'>
           <table className='w-full text-left text-sm text-gray-700'>
             <thead className='bg-parchment/70 text-xs uppercase text-ink'>
               <tr>
                 <th className='px-4 py-3'>Capability</th>
-                <th className='px-4 py-3'>Free</th>
-                <th className='px-4 py-3'>Starter Pass ($4.99 once)</th>
-                <th className='px-4 py-3'>Pro Studio ($5.75/mo yr)</th>
-                <th className='px-4 py-3'>Studio Max ($16.58/mo yr)</th>
+                <th className='px-4 py-3'>Free (Active Now)</th>
+                <th className='px-4 py-3'>Starter Pass (Planned)</th>
+                <th className='px-4 py-3'>Pro Studio (Planned)</th>
+                <th className='px-4 py-3'>Studio Max (Planned)</th>
               </tr>
             </thead>
             <tbody className='divide-y divide-brass/20'>
@@ -117,7 +116,7 @@ export default function PricingPage() {
               </tr>
               <tr>
                 <td className='px-4 py-3 font-medium text-ink'>Commercial &amp; Etsy / POD Certificate</td>
-                <td className='px-4 py-3'>Personal use</td>
+                <td className='px-4 py-3'>23 OFL/Apache TTFs free</td>
                 <td className='px-4 py-3'>Single project</td>
                 <td className='px-4 py-3'>Full Commercial + POD</td>
                 <td className='px-4 py-3'>Extended POD &amp; Client Rights</td>
@@ -139,9 +138,6 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <div className='text-center text-sm text-gray-600'>
-        Already subscribed? Visit your <Link href='/account' className='font-semibold text-brass underline'>Account &amp; Saved Drafts</Link>.
-      </div>
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
     </div>
   )

@@ -5,7 +5,7 @@ import { Crown, Download, FileCode2, Sparkles, Wand2 } from 'lucide-react'
 import { useUser } from '@/components/providers/UserProvider'
 import { trackFontEvent } from '@/lib/analytics'
 import { AI_CREDIT_COSTS } from '@/lib/billing'
-import { fontOptions } from '@/lib/fonts'
+import { fontOptions, studioFontVariables } from '@/lib/fonts'
 import { downloadSvgFile, triggerDownload } from '@/lib/studio-export'
 import type { TextEffectStylePreset } from '@/lib/studio-presets'
 import { buildFallbackArtSvg } from '@/lib/svg-art-sanitizer'
@@ -114,6 +114,20 @@ export default function AiTextEffectStudio({
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const svgContainerRef = useRef<HTMLDivElement>(null)
+  const studioContainerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const rawHash = window.location.hash.replace(/^#/, '')
+    const rawSearch = window.location.search.replace(/^\?/, '')
+    const params = new URLSearchParams(rawHash || rawSearch)
+    const presetText = params.get('text')?.trim().slice(0, 60)
+    const presetFont = params.get('font')?.trim()
+    if (presetText) setText(presetText)
+    if (presetFont && fontOptions.some(f => f.id === presetFont)) {
+      setFontId(presetFont)
+    }
+  }, [])
 
   const selectedFont = useMemo(
     () => fontOptions.find(f => f.id === fontId) ?? fontOptions[3],
@@ -126,13 +140,14 @@ export default function AiTextEffectStudio({
 
   const resolveComputedFontFamily = useCallback(() => {
     if (typeof document === 'undefined') return 'serif'
+    const host = studioContainerRef.current ?? document.body
     const probe = document.createElement('span')
     probe.style.fontFamily = selectedFont.fontFamily
     probe.style.position = 'absolute'
     probe.style.visibility = 'hidden'
-    document.body.appendChild(probe)
+    host.appendChild(probe)
     const computedFamily = getComputedStyle(probe).fontFamily || 'serif'
-    document.body.removeChild(probe)
+    host.removeChild(probe)
     return computedFamily
   }, [selectedFont.fontFamily])
 
@@ -375,7 +390,10 @@ export default function AiTextEffectStudio({
   }
 
   return (
-    <section className='rounded-2xl border border-line bg-white p-5 shadow-soft dark:border-line-dark dark:bg-paper-dark sm:p-6'>
+    <section
+      ref={studioContainerRef}
+      className={`rounded-2xl border border-line bg-white p-5 shadow-soft dark:border-line-dark dark:bg-paper-dark sm:p-6 ${studioFontVariables ?? ''}`}
+    >
       <div className='flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 dark:border-line-dark'>
         <div>
           <span className='inline-flex items-center gap-1 rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold text-brass'>

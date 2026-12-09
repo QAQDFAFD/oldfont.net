@@ -8,9 +8,9 @@ const url = pageUrl('/about')
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'About',
+    title: 'About OldFont.net',
     description:
-      'OldFont.net is a free browser-based old font generator for copy-and-paste Unicode text and PNG previews. No account is required.',
+      'Learn about OldFont.net: free zero-login Unicode copy-and-paste tools, 50+ curated fonts, 24 direct TTF downloads, and optional DeepSeek AI typography tools.',
     url
   })
 
@@ -18,24 +18,35 @@ export default function AboutPage() {
   return (
     <InfoPage title='About OldFont.net'>
       <p>
-        OldFont.net is a free website for trying old-fashioned lettering in a browser. You can copy Unicode text that looks like Old English, script, or a typewriter, or preview a real font and save a PNG. Nothing here asks you to create an account.
+        OldFont.net is a browser-based typography studio for vintage, Old English, gothic, tattoo, calligraphy, typewriter, and 1990s computer lettering. All core tools—including 18 copy-and-paste Unicode text styles, live previews across 50+ curated fonts (44 bundled web fonts plus 8 classic system fonts), standard 2× PNG exports, and 24 direct <code>.ttf</code> font downloads—are free to use with no account required.
       </p>
       <p>
-        This site is not a font foundry. The typefaces in the preview come from Google Fonts, plus two font files hosted with the download page. Each file keeps its own license. OldFont.net does not claim ownership of those fonts.
+        Optional server-side AI features powered by DeepSeek (AI 3D &amp; foil SVG text effects, tattoo skin try-on previews, era copywriting, vintage logo concept direction, and visual font matching) provide 5 free daily generations after signing in with your email. Paid subscription plans are currently paused while checkout is finalized, so no paid charges are active.
       </p>
-      <p>No company name, street address, or registered organization is published for this site, because none is being claimed here.</p>
-      <h2 className='pt-2 text-xl font-semibold text-ink'>Tools</h2>
+      <p>
+        OldFont.net is not a type foundry and does not claim ownership of third-party typefaces. Bundled preview fonts come from open-source releases (primarily Google Fonts), and the{' '}
+        <Link className='underline underline-offset-4' href='/free-old-fonts-download'>Free Old Fonts Download</Link>{' '}
+        catalog hosts 24 verified <code>.ttf</code> files—23 under SIL Open Font License 1.1 or Apache License 2.0 (commercial-friendly) and 1 marked personal-use only. Each file keeps its original license.
+      </p>
+      <h2 className='pt-2 text-xl font-semibold text-ink'>Studios &amp; Tools</h2>
       <ul className='list-disc space-y-2 pl-5'>
-        <li><Link className='underline underline-offset-4' href='/old-font-generator'>Old font generator</Link> for a wide vintage and antique preview.</li>
-        <li><Link className='underline underline-offset-4' href='/old-english-font-generator'>Old English font generator</Link> for copy-and-paste blackletter and gothic images.</li>
-        <li><Link className='underline underline-offset-4' href='/vintage-font-generator'>Vintage font generator</Link> for invitations, labels, and book titles.</li>
-        <li><Link className='underline underline-offset-4' href='/retro-font-generator'>Retro font generator</Link> for posters, diner boards, and arcade lettering.</li>
-        <li><Link className='underline underline-offset-4' href='/typewriter-font-generator'>Typewriter font generator</Link> for monospaced notes and posters.</li>
-        <li><Link className='underline underline-offset-4' href='/old-internet-font-generator'>Old internet font generator</Link> for 1990s and 2000s computer faces.</li>
-        <li><Link className='underline underline-offset-4' href='/free-old-fonts-download'>Free old fonts download</Link> for TTF files and license notes.</li>
+        <li><Link className='underline underline-offset-4' href='/old-font-generator'>Old Font Generator</Link> for 1700s–1940s antique, old school, and vintage previews.</li>
+        <li><Link className='underline underline-offset-4' href='/old-english-font-generator'>Old English Font Generator</Link> for copy-and-paste Fraktur text and blackletter images.</li>
+        <li><Link className='underline underline-offset-4' href='/gothic-font-generator'>Gothic Font Generator</Link> for dark blackletter, streetwear, and metal display lettering.</li>
+        <li><Link className='underline underline-offset-4' href='/tattoo-font-generator'>Tattoo Font Generator</Link> for skin try-on previews, Roman numeral dates, and stencils.</li>
+        <li><Link className='underline underline-offset-4' href='/calligraphy-font-generator'>Calligraphy Font Generator</Link> for cursive script copy-paste and handwritten signatures.</li>
+        <li><Link className='underline underline-offset-4' href='/typewriter-font-generator'>Typewriter Font Generator</Link> for monospaced copy-paste notes and distressed paper PNGs.</li>
+        <li><Link className='underline underline-offset-4' href='/vintage-font-generator'>Vintage Font Generator</Link> for 1800s editorial serifs, invitations, and labels.</li>
+        <li><Link className='underline underline-offset-4' href='/retro-font-generator'>Retro Font Generator</Link> for 1960s–1980s concert posters, western boards, and arcade titles.</li>
+        <li><Link className='underline underline-offset-4' href='/old-internet-font-generator'>Old Internet Font Generator</Link> for 1990s and Windows XP web and pixel faces.</li>
+        <li><Link className='underline underline-offset-4' href='/ai-font-generator'>AI Font Generator</Link>, <Link className='underline underline-offset-4' href='/vintage-logo-maker'>Vintage Logo Maker</Link>, and <Link className='underline underline-offset-4' href='/font-identifier'>Font Identifier</Link> for optional DeepSeek AI workflows.</li>
+        <li><Link className='underline underline-offset-4' href='/free-old-fonts-download'>Free Old Fonts Download</Link> for 24 direct <code>.ttf</code> files and license badges.</li>
       </ul>
       <p>
-        Questions about the site itself go on the <Link className='underline underline-offset-4' href='/contact'>contact page</Link>.
+        For privacy details, usage terms, or support availability, see{' '}
+        <Link className='underline underline-offset-4' href='/privacy'>Privacy</Link>,{' '}
+        <Link className='underline underline-offset-4' href='/terms'>Terms</Link>, and{' '}
+        <Link className='underline underline-offset-4' href='/contact'>Contact</Link>.
       </p>
     </InfoPage>
   )

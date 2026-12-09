@@ -5,7 +5,7 @@ import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
 import { applicationSchema, breadcrumbSchema, faqSchema } from '@/lib/schema'
-import { pageUrl } from '@/lib/site'
+import { HOME_URL, pageUrl } from '@/lib/site'
 
 const url = pageUrl('/old-english-font-generator')
 const faqs = [
@@ -17,8 +17,8 @@ const faqs = [
 ]
 
 export const generateMetadata = (): Metadata => buildToolMetadata({
-  title: 'Old English Font Generator – Copy & Paste, Blackletter PNG & Vector SVG',
-  description: 'Copy & paste Old English Fraktur text instantly for Instagram, TikTok & Discord, rewrite modern phrases into medieval prose, or export transparent blackletter PNG & Vector SVG.',
+  title: 'Old English Font Generator – Copy & Paste (Free)',
+  description: 'Free Old English font text generator to copy and paste Fraktur & blackletter lettering for Instagram, TikTok, Discord & Word, or export crisp blackletter PNGs. No sign-up.',
   url,
   keywords: [
     'old english font generator',
@@ -32,7 +32,7 @@ export const generateMetadata = (): Metadata => buildToolMetadata({
 export default function OldEnglishFontGeneratorPage() {
   const schema = { '@context': 'https://schema.org', '@graph': [
     applicationSchema({ name: 'Old English Font Generator', url, description: 'Convert Latin letters to copyable Unicode Fraktur, or create PNG images with blackletter fonts.' }),
-    breadcrumbSchema([{ name: 'Home', url: 'https://oldfont.net/' }, { name: 'Old English Font Generator', url }]),
+    breadcrumbSchema([{ name: 'Home', url: HOME_URL }, { name: 'Old English Font Generator', url }]),
     faqSchema(faqs)
   ] }
 
@@ -49,14 +49,14 @@ export default function OldEnglishFontGeneratorPage() {
         description='Type once to copy regular Fraktur, bold Old English, or ornate gothic cross lettering.'
         styles={['fraktur', 'bold-fraktur', 'gothic-cross', 'medieval-crest', 'script', 'bold-script']}
       />
-      <EraCopywriterWidget defaultEra='medieval' />
       <section id='image-maker' className='scroll-mt-6 space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Blackletter font image &amp; SVG studio</h2>
-        <p className='text-gray-700'>Preview your words in Unifraktur, Texturina and other gothic-inspired fonts. Export a free PNG, or upgrade for 4K transparent PNG, Vector SVG, and Tattoo Stencil output.</p>
+        <p className='text-gray-700'>Preview your words in traditional UnifrakturCook, UnifrakturMaguntia, and classic blackletter faces, then export a free PNG. Looking for dark streetwear crests or tattoo skin previews? Try our dedicated <Link href='/gothic-font-generator' className='underline'>Gothic Font Generator</Link> or <Link href='/tattoo-font-generator' className='underline'>Tattoo Font Generator</Link>.</p>
         <FontGeneratorTool pageTitle='Create blackletter lettering' pageDescription='Choose a blackletter font, adjust curve & ink, then export PNG or SVG.'
           primaryKeyword='old english font generator' defaultFontId='unifraktur' showTattooControls
           allowedFontIds={['unifraktur', 'unifraktur-maguntia', 'texturina', 'grenze-gotisch', 'astloch', 'bokor', 'germania-one', 'medieval', 'pirata']} />
       </section>
+      <EraCopywriterWidget defaultEra='medieval' />
       <section className='space-y-4 text-gray-700'>
         <h2 className='text-2xl font-semibold text-ink'>Copyable text or a font image?</h2>
         <div className='grid gap-4 sm:grid-cols-2'>
@@ -69,6 +69,8 @@ export default function OldEnglishFontGeneratorPage() {
         {faqs.map(faq => <div key={faq.question} className='rounded-lg border border-brass/20 bg-white p-5'><h3 className='font-semibold text-ink'>{faq.question}</h3><p className='mt-2 text-gray-700'>{faq.answer}</p></div>)}
       </section>
       <nav aria-label='Related tools' className='flex flex-wrap gap-4 text-sm font-semibold text-ink underline underline-offset-4'>
+        <Link href='/gothic-font-generator'>Gothic &amp; dark display font generator</Link>
+        <Link href='/tattoo-font-generator'>Tattoo skin try-on &amp; stencil studio</Link>
         <Link href='/free-old-fonts-download'>Download fonts and check licenses</Link>
         <Link href='/old-font-generator'>Vintage font image maker</Link>
         <Link href='/vintage-font-generator'>Vintage font generator</Link>

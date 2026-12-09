@@ -6,7 +6,7 @@ import { pageUrl } from '@/lib/site'
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>
 
-const excludedRoutes = new Set(['/account'])
+const excludedRoutes = new Set(['/account', '/contact'])
 
 const routeMeta: Record<string, { priority: number; changeFrequency: ChangeFrequency }> = {
   '/': { priority: 1, changeFrequency: 'daily' },

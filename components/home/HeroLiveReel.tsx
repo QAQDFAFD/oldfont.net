@@ -55,30 +55,43 @@ const LIVE_TYPING = 'Blackstone Brew'
 export default function HeroLiveReel() {
   const [active, setActive] = useState(0)
   const [playing, setPlaying] = useState(true)
-  const [typedLen, setTypedLen] = useState(LIVE_TYPING.length)
+  const [isDesktop, setIsDesktop] = useState(false)
 
   useEffect(() => {
-    if (!playing) return
-    const timer = window.setInterval(() => {
-      setActive(prev => (prev + 1) % SCENES.length)
-    }, 4500)
-    return () => window.clearInterval(timer)
-  }, [playing])
-
-  useEffect(() => {
-    if (active !== 0) {
-      setTypedLen(LIVE_TYPING.length)
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return
     }
-    setTypedLen(4)
-    const typer = window.setInterval(() => {
-      setTypedLen(prev => (prev < LIVE_TYPING.length ? prev + 1 : prev))
-    }, 80)
-    return () => window.clearInterval(typer)
-  }, [active])
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const syncDesktop = () => setIsDesktop(desktopQuery.matches)
+    syncDesktop()
+
+    if (typeof desktopQuery.addEventListener === 'function') {
+      desktopQuery.addEventListener('change', syncDesktop)
+      return () => desktopQuery.removeEventListener('change', syncDesktop)
+    }
+    desktopQuery.addListener(syncDesktop)
+    return () => desktopQuery.removeListener(syncDesktop)
+  }, [])
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setPlaying(false)
+      return
+    }
+    if (!playing || !isDesktop) return
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      setActive(prev => (prev + 1) % SCENES.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [playing, isDesktop])
 
   const scene = SCENES[active]
-  const typedText = LIVE_TYPING.slice(0, typedLen)
+  const typedText = LIVE_TYPING
 
   return (
     <aside

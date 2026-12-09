@@ -32,7 +32,7 @@ export default function HomeFontTools({ middleSlot }: { middleSlot?: React.React
           <p className='font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-brass'>
             Interactive Type Studio
           </p>
-          <h2 id='font-image-heading' className='font-typewriter mt-1 text-3xl font-semibold text-ink dark:text-ink-dark'>
+          <h2 id='font-image-heading' className='font-display mt-1 text-3xl font-semibold text-ink dark:text-ink-dark'>
             Create a font image
           </h2>
         </div>

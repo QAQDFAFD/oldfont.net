@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getPlanById, type PlanTier } from '@/lib/billing'
-import { getSupabaseAdminClient } from '@/lib/supabase'
+import { getSupabaseAdminClient } from '@/lib/supabase-admin'
 import { getWaffoClient } from '@/lib/waffo'
 
 type ExtendedMetadata = {

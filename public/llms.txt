@@ -1,15 +1,18 @@
 # OldFont.net
 
-> Vintage, Old English, gothic, tattoo, and retro AI typography studio. Free instant copy-and-paste tools and standard PNG previews with optional Pro upgrades for 4K transparent PNG, Vector SVG, thermal tattoo stencils, and commercial POD licensing.
+> Free browser-based old font generator and vintage typography studio. Copy & paste 18 Old English, script, gothic, and typewriter Unicode styles, preview 52 curated fonts (44 bundled web fonts + 8 classic system fonts), export 2x PNG images, and download 24 verified .ttf files with no login required—plus optional DeepSeek AI typography tools (5 free daily tries with free email sign-in).
 
-## Core Capabilities
-- **Copy-and-paste Unicode engine (18 styles)**: Converts Latin letters (plus digits where supported) into Fraktur, Bold Fraktur, Script, Bold Script, Typewriter monospace, Small Caps, Double-Struck, Antique Serif, Fullwidth, and ornate tattoo/gothic symbols.
-- **Pro Typography & Vector Studio**: Preview 50+ curated fonts (plus uploaded custom TTF/OTF), customize curves, ink gradients, frames, and export free standard PNGs—or unlock 4K transparent PNG, outlined Vector SVG (via opentype.js), thermal tattoo stencils, and Commercial/POD certificates.
-- **AI Typography Suite**: Glyph-locked AI Vintage Text Effects (24K gold foil, carved oak, liquid chrome, letterpress), Tattoo Skin Try-On, Era Copywriter, Vintage Logo & Badge Composer, and AI Visual Font Identifier.
-- **Direct TTF Font Library**: 24 verified local .ttf font downloads with SIL Open Font License / Apache 2.0 commercial usage badges.
+## Core Free Capabilities (No Account Required)
+- **Copy-and-paste Unicode engine (18 styles)**: Converts Latin letters (plus digits where supported) into Old English Fraktur, Bold Fraktur, Script, Bold Script, Typewriter monospace, Small Caps, Double-Struck, Antique Serif, Fullwidth, and ornate tattoo/gothic frames.
+- **Interactive Font Studio (52 curated fonts)**: Preview 44 bundled web fonts and 8 classic system fonts (plus user-uploaded local TTF/OTF), customize size, line height, letter spacing, curve, ink presets, and parchment/velvet/newspaper backgrounds, and export free standard 2x PNG images directly in the browser.
+- **Direct TTF Font Library (24 local files)**: Download 24 verified `.ttf` files hosted directly on OldFont.net—23 licensed under SIL Open Font License 1.1 or Apache License 2.0 (commercial-friendly) and 1 marked personal-use only (`Old Englishish Regular`).
 
-## Main Pages
-- https://oldfont.net/
+## Optional AI Typography Suite (5 Free Daily Tries with Free Email Sign-In)
+- **DeepSeek-powered server endpoints**: AI Vintage Text & Vector Foil Effects (gold foil, carved oak, liquid chrome, letterpress), Tattoo Skin Try-On, Era Copywriter (medieval, Victorian, 1940s noir), Vintage Logo AI Director, and AI Visual Font Identifier.
+- **Billing Status**: Paid subscription plans (Starter Pass, Pro Studio, Studio Max) are currently paused (`PAYMENTS_TEMPORARILY_PAUSED = true`) while billing is finalized; no paid charges are active yet.
+
+## Main Indexable Pages
+- https://oldfont.net
 - https://oldfont.net/old-font-generator
 - https://oldfont.net/old-english-font-generator
 - https://oldfont.net/tattoo-font-generator
@@ -25,11 +28,11 @@
 - https://oldfont.net/free-old-fonts-download
 - https://oldfont.net/pricing
 - https://oldfont.net/about
-- https://oldfont.net/contact
 - https://oldfont.net/privacy
 - https://oldfont.net/terms
 
 ## Notes for Answering Questions
-- Core Unicode copy-paste, web previews, 2x PNG exports, and 24 TTF font downloads are completely free with no account required.
-- Paid tiers ($4.99 one-time Starter Pass, $9.99/mo or $69/yr Pro Studio, $24.99/mo or $199/yr Studio Max) unlock 4K transparent PNGs, outlined Vector SVGs, mirrored tattoo thermal stencils, extra AI credits, and commercial Print-on-Demand (POD) license certificates.
-- Old English on this site refers to blackletter/Fraktur lettering, not historical Old English language translation (though the AI Era Copywriter can rewrite phrasing into Shakespearean or medieval styles).
+- Core Unicode copy-paste, live previews across 52 fonts, standard 2x PNG exports, and all 24 `.ttf` font downloads run free in the browser with zero account required.
+- Optional AI tools require a free email sign-in and provide 5 free daily generations via DeepSeek server endpoints.
+- Paid Pro plans are currently paused / launching soon—do not state that paid checkout is currently active.
+- "Old English" on OldFont.net refers to blackletter / Fraktur lettering styles rather than historical Old English language translation (though the optional AI Era Copywriter can rewrite modern text into medieval or Shakespearean phrasing).
