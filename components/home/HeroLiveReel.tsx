@@ -55,6 +55,23 @@ const LIVE_TYPING = 'Blackstone Brew'
 export default function HeroLiveReel() {
   const [active, setActive] = useState(0)
   const [playing, setPlaying] = useState(true)
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return
+    }
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const syncDesktop = () => setIsDesktop(desktopQuery.matches)
+    syncDesktop()
+
+    if (typeof desktopQuery.addEventListener === 'function') {
+      desktopQuery.addEventListener('change', syncDesktop)
+      return () => desktopQuery.removeEventListener('change', syncDesktop)
+    }
+    desktopQuery.addListener(syncDesktop)
+    return () => desktopQuery.removeListener(syncDesktop)
+  }, [])
 
   useEffect(() => {
     if (
@@ -65,13 +82,13 @@ export default function HeroLiveReel() {
       setPlaying(false)
       return
     }
-    if (!playing) return
+    if (!playing || !isDesktop) return
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return
       setActive(prev => (prev + 1) % SCENES.length)
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [playing])
+  }, [playing, isDesktop])
 
   const scene = SCENES[active]
   const typedText = LIVE_TYPING

@@ -100,7 +100,7 @@ const STYLE_DIRECTORY = [
     tag: 'Archival Suite',
     title: 'Old Font Generator',
     desc: '1700s–1940s antique serifs, curved text & Vector SVG studio',
-    font: 'font-cinzel'
+    font: 'font-display'
   },
   {
     href: '/old-english-font-generator',
@@ -109,7 +109,7 @@ const STYLE_DIRECTORY = [
     tag: 'Blackletter',
     title: 'Old English Generator',
     desc: 'Blackletter Fraktur copy & paste + medieval phrasing',
-    font: 'font-unifraktur'
+    font: 'font-display'
   },
   {
     href: '/tattoo-font-generator',
@@ -118,7 +118,7 @@ const STYLE_DIRECTORY = [
     tag: 'Skin & Stencil',
     title: 'Tattoo Font Generator',
     desc: 'Skin try-on preview, Roman numeral dates & thermal stencil',
-    font: 'font-unifraktur'
+    font: 'font-display'
   },
   {
     href: '/gothic-font-generator',
@@ -127,7 +127,7 @@ const STYLE_DIRECTORY = [
     tag: 'Textura',
     title: 'Gothic Font Generator',
     desc: 'Dark blackletter, street gothic crests & ornate crosses',
-    font: 'font-gothic'
+    font: 'font-display'
   },
   {
     href: '/calligraphy-font-generator',
@@ -145,7 +145,7 @@ const STYLE_DIRECTORY = [
     tag: 'Monospace',
     title: 'Typewriter Generator',
     desc: 'Retro mechanical fonts for notes & fine-line tattoos',
-    font: 'font-typewriter'
+    font: 'font-display'
   },
   {
     href: '/ai-font-generator',
@@ -154,7 +154,7 @@ const STYLE_DIRECTORY = [
     tag: 'DeepSeek AI',
     title: 'AI 3D Text Effects',
     desc: '24K gold foil, carved oak, liquid chrome & 1890s letterpress',
-    font: 'font-cinzel'
+    font: 'font-display'
   },
   {
     href: '/vintage-logo-maker',
@@ -163,7 +163,7 @@ const STYLE_DIRECTORY = [
     tag: 'Brand Crests',
     title: 'Vintage Logo Maker',
     desc: 'Heritage badges, wanted posters & Etsy POD crests',
-    font: 'font-rye'
+    font: 'font-display'
   },
   {
     href: '/font-identifier',
@@ -181,7 +181,7 @@ const STYLE_DIRECTORY = [
     tag: '90s / Y2K',
     title: 'Old Internet Fonts',
     desc: 'Comic Sans, Tahoma, Times New Roman & 90s pixel terminals',
-    font: 'font-typewriter'
+    font: 'font-display'
   },
   {
     href: '/vintage-font-generator',
@@ -251,12 +251,12 @@ export default function HomePage() {
               <IntentQuickBar compact />
             </div>
 
-            <div className='lg:col-span-6'>
+            <div className='hidden lg:col-span-6 lg:block'>
               <HeroLiveReel />
             </div>
           </section>
 
-          {/* Instant tool right below split hero */}
+          {/* Instant tool right below split hero (immediately below headline/IntentQuickBar on mobile) */}
           <HomeFontTools />
         </div>
 
@@ -268,7 +268,7 @@ export default function HomePage() {
                 index: '01',
                 title: '50+ Old Fonts',
                 desc: 'Choose from blackletter, gothic, vintage, medieval, typewriter, and classic English fonts paired with 24 local TTF files.',
-                font: 'font-unifraktur'
+                font: 'font-display'
               },
               {
                 index: '02',
@@ -280,7 +280,7 @@ export default function HomePage() {
                 index: '03',
                 title: 'Old Font Easy & Pro SVG',
                 desc: 'Copy free Unicode lettering for bios immediately, or render outlined Vector SVGs, 4K PNGs, and tattoo transfer stencils.',
-                font: 'font-gothic'
+                font: 'font-display'
               }
             ].map(feature => (
               <SpotlightCard key={feature.title} className='rounded-2xl'>
@@ -304,7 +304,7 @@ export default function HomePage() {
             <div className='mx-auto max-w-3xl space-y-8'>
               <div className='border-b border-line pb-6 text-center dark:border-line-dark'>
                 <p className='font-mono text-[11px] uppercase tracking-[0.16em] text-brass'>Foundry Capabilities</p>
-                <h2 className='font-cinzel mt-2 text-3xl font-semibold text-ink dark:text-ink-dark'>
+                <h2 className='font-display mt-2 text-3xl font-semibold text-ink dark:text-ink-dark'>
                   Why Use Our Old Font Generator?
                 </h2>
                 <p className='font-display mt-3 text-lg italic leading-relaxed text-muted dark:text-muted-dark'>
@@ -316,18 +316,18 @@ export default function HomePage() {
 
               <div className='grid gap-8 md:grid-cols-2'>
                 <div className='space-y-3'>
-                  <h3 className='font-cinzel text-xl font-semibold text-ink dark:text-ink-dark'>50+ Archival Styles</h3>
+                  <h3 className='font-display text-xl font-semibold text-ink dark:text-ink-dark'>50+ Archival Styles</h3>
                   <ul className='space-y-2 text-sm text-gray-700 dark:text-gray-300'>
-                    <li>• <span className='font-unifraktur'>Old English</span> — Unifraktur, MedievalSharp, Pirata One</li>
-                    <li>• <span className='font-gothic'>Gothic</span> — Blackletter, Texturina, Germania One</li>
-                    <li>• <span className='font-display'>Vintage</span> — Cormorant Garamond, Almendra, IM Fell</li>
-                    <li>• <span className='font-typewriter'>Typewriter</span> — Special Elite, monospaced archival type</li>
-                    <li>• <span className='font-gothic'>Medieval</span> — Uncial Antiqua, Grenze Gotisch</li>
+                    <li>• <span className='font-display font-semibold'>Old English</span> — Unifraktur, MedievalSharp, Pirata One</li>
+                    <li>• <span className='font-display font-semibold'>Gothic</span> — Blackletter, Texturina, Germania One</li>
+                    <li>• <span className='font-display font-semibold'>Vintage</span> — Cormorant Garamond, Almendra, IM Fell</li>
+                    <li>• <span className='font-display font-semibold'>Typewriter</span> — Special Elite, monospaced archival type</li>
+                    <li>• <span className='font-display font-semibold'>Medieval</span> — Uncial Antiqua, Grenze Gotisch</li>
                   </ul>
                 </div>
 
                 <div className='space-y-3'>
-                  <h3 className='font-gothic text-xl font-semibold text-ink dark:text-ink-dark'>Built For Creators</h3>
+                  <h3 className='font-display text-xl font-semibold text-ink dark:text-ink-dark'>Built For Creators</h3>
                   <ul className='space-y-2 text-sm text-gray-700 dark:text-gray-300'>
                     <li>• Social media bios &amp; display names (Unicode copy &amp; paste)</li>
                     <li>• Logos, craft brews &amp; heritage brand packaging (Vector SVG)</li>
@@ -346,7 +346,7 @@ export default function HomePage() {
           <section className='space-y-8'>
             <div className='text-center'>
               <p className='font-mono text-[11px] uppercase tracking-[0.16em] text-brass'>Catalog · {STYLE_DIRECTORY.length} Specialized Studios</p>
-              <h2 className='font-unifraktur mt-1 text-3xl font-semibold text-ink dark:text-ink-dark'>
+              <h2 className='font-display mt-1 text-3xl font-semibold text-ink dark:text-ink-dark'>
                 Choose Your Style
               </h2>
               <p className='font-display mt-2 text-muted italic dark:text-muted-dark'>
@@ -396,7 +396,7 @@ export default function HomePage() {
         <RevealOnScroll>
           <section className='space-y-6'>
             <div className='text-center'>
-              <h2 className='font-cinzel text-3xl font-semibold text-ink dark:text-ink-dark'>
+              <h2 className='font-display text-3xl font-semibold text-ink dark:text-ink-dark'>
                 Popular Font Styles
               </h2>
               <p className='font-display mt-2 text-muted italic dark:text-muted-dark'>
