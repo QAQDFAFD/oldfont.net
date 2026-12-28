@@ -1,4 +1,6 @@
+import { Fragment } from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import PricingSection from '@/components/billing/PricingSection'
 import { buildToolMetadata } from '@/lib/seo'
 import { breadcrumbSchema, faqSchema } from '@/lib/schema'
@@ -26,8 +28,37 @@ const faqs = [
     question: 'What will planned Pro Studio and Starter Pass tiers include once billing launches?',
     answer:
       'When paid checkout opens, planned upgrades will add 4K transparent PNG exports, outlined Vector SVGs, mirrored thermal tattoo stencils, higher monthly AI credit allowances, and downloadable Commercial & POD License Certificates.'
+  },
+  {
+    question: 'What is your refund and cancellation policy once paid plans launch?',
+    answer:
+      'Starter Pass is a one-time non-recurring pass. Subscriptions can be canceled anytime before renewal, and eligible purchases carry a 14-day refund window via Creem. See full details in our Refund & Cancellation Policy (/terms#refunds) or email qaqdfafd@gmail.com.'
   }
 ]
+
+const POLICY_LINK_CLASS = 'underline underline-offset-4'
+
+function renderFaqAnswer(answer: string) {
+  if (!answer.includes('/terms#refunds') && !answer.includes('qaqdfafd@gmail.com')) return answer
+
+  return answer.split(/(\/terms#refunds|qaqdfafd@gmail\.com)/).map((part, index) => {
+    if (part === '/terms#refunds') {
+      return (
+        <Link key={index} href='/terms#refunds' className={POLICY_LINK_CLASS}>
+          {part}
+        </Link>
+      )
+    }
+    if (part === 'qaqdfafd@gmail.com') {
+      return (
+        <a key={index} href='mailto:qaqdfafd@gmail.com' className={POLICY_LINK_CLASS}>
+          {part}
+        </a>
+      )
+    }
+    return <Fragment key={index}>{part}</Fragment>
+  })
+}
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
@@ -132,7 +163,7 @@ export default function PricingPage() {
           {faqs.map(faq => (
             <div key={faq.question} className='rounded-xl border border-brass/25 bg-white p-5'>
               <h3 className='font-semibold text-ink'>{faq.question}</h3>
-              <p className='mt-2 text-sm text-gray-700'>{faq.answer}</p>
+              <p className='mt-2 text-sm text-gray-700'>{renderFaqAnswer(faq.answer)}</p>
             </div>
           ))}
         </div>
