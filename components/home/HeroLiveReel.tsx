@@ -27,16 +27,16 @@ const SCENES: ReelScene[] = [
   {
     id: 'ai',
     tab: '02 AI Foil',
-    plate: 'DeepSeek AI + 24K Foil',
-    caption: 'Rewrite copy into authentic period prose and generate real SVG 3D art with zero spelling errors.',
-    ctaLabel: 'Try AI Effects (5 Free)',
+    plate: 'Gemini AI + 24K Gold Foil',
+    caption: 'Render glyph-locked 3D gold foil, liquid chrome, and carved oak lettering with zero spelling errors.',
+    ctaLabel: 'Try AI Material Lettering (2 Free/Day)',
     ctaHref: '/ai-font-generator'
   },
   {
     id: 'tattoo',
     tab: '03 Tattoo',
     plate: 'Skin Try-On ↔ Thermal Stencil',
-    caption: 'Preview ink settling on skin tone and flip mirrored transfer lines for your artist.',
+    caption: 'Try real skin AI tattoo try-on and export a 300DPI mirrored thermal stencil for your artist.',
     ctaLabel: 'Open Tattoo Studio',
     ctaHref: '/tattoo-font-generator'
   },

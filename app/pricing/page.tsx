@@ -10,63 +10,89 @@ const url = pageUrl('/pricing')
 
 const faqs = [
   {
-    question: 'Do I have to pay to copy Old English text or export standard PNGs?',
+    question: 'Do I have to pay to copy Old English text, preview fonts, or export standard PNGs?',
     answer:
-      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, downloading our 24 hosted TTF files, and exporting standard 2x PNGs remain 100% free with no account required. Free email sign-in also includes 5 free daily AI generations.'
+      'Never. Copying Unicode text across all 18 styles, previewing 50+ fonts, exporting standard 2x PNGs, and downloading our 24 verified local .ttf files are free forever with no account required. Free email sign-in also includes 2 free AI preview renders per day (1K watermarked preview quality with Gemini material lettering and AI tattoo try-on).'
   },
   {
-    question: 'Are paid Starter Pass and Pro Studio plans available to buy right now?',
+    question: 'Is the $4.99 Pro Export Pass a subscription?',
     answer:
-      'Paid checkout is temporarily paused while we finalize our subscription billing setup, so no charges are active yet. You can review the planned tiers below and use all free tools plus 5 daily AI credits immediately.'
+      'No. The Pro Export Pass is a one-time $4.99 payment with zero auto-renewal and zero recurring subscription. It includes 20 HD AI Render Credits that never expire plus 30 days of unlimited deterministic Pro exports: true Outlined Vector SVG via opentype.js, 4K 300DPI transparent PNG, and 300DPI mirrored thermal tattoo stencil (PDF & SVG).'
   },
   {
-    question: 'Can I use the free downloadable TTF fonts for commercial projects or Etsy?',
+    question: 'How do AI Render Credits work?',
     answer:
-      'Yes for 23 of the 24 hosted TTF fonts, which carry the SIL Open Font License (1.1) or Apache License 2.0. Check each font card on the Free Old Fonts Download page for exact license notes.'
+      'Pro Export Pass includes 20 HD AI Render Credits that never expire and cover both 3D Vintage Material Lettering and AI Tattoo Skin Try-On via Gemini. 1 credit = a 2K transparent/high-res render; 2 credits = a 4K print-ready master. Free signed-in visitors get 2 preview renders per day at 1K watermarked preview quality.'
   },
   {
-    question: 'What will planned Pro Studio and Starter Pass tiers include once billing launches?',
+    question: 'Is paid checkout active right now?',
     answer:
-      'When paid checkout opens, planned upgrades will add 4K transparent PNG exports, outlined Vector SVGs, mirrored thermal tattoo stencils, higher monthly AI credit allowances, and downloadable Commercial & POD License Certificates.'
+      'Paid checkout is temporarily paused while we finalize billing, so no charges are active yet. Everything in the Free tier—including 2 free AI preview renders per day with free email sign-in—works immediately while the $4.99 Pro Export Pass checkout remains paused.'
   },
   {
-    question: 'What is your refund and cancellation policy once paid plans launch?',
+    question: 'Can I use the downloads or Pro exports for commercial projects, Etsy, or POD?',
     answer:
-      'Starter Pass is a one-time non-recurring pass. Subscriptions can be canceled anytime before renewal, and eligible purchases carry a 14-day refund window via Creem. See full details in our Refund & Cancellation Policy (/terms#refunds) or email qaqdfafd@gmail.com.'
+      'For fonts, 23 of the 24 hosted .ttf files carry SIL Open Font License 1.1 or Apache License 2.0 and are commercial-friendly; Old Englishish Regular is the single personal-use exception. The Pro Export Pass adds commercial & POD usage rights for all rendered lettering artwork and SIL OFL/Apache font outlines, with Old Englishish Regular excluded as the one personal-use exception.'
+  },
+  {
+    question: 'What is your refund and cancellation policy?',
+    answer:
+      'Because the Pro Export Pass is a one-time purchase with zero auto-renewal, there is no subscription to cancel. Payments are handled by Creem as Merchant of Record with 100% instant digital fulfillment. Eligible purchases carry a 14-day refund window via Creem—see /terms#refunds or email qaqdfafd@gmail.com.'
   }
 ]
 
 const POLICY_LINK_CLASS = 'underline underline-offset-4'
 
 function renderFaqAnswer(answer: string) {
-  if (!answer.includes('/terms#refunds') && !answer.includes('qaqdfafd@gmail.com')) return answer
+  if (
+    !answer.includes('/terms#refunds') &&
+    !answer.includes('/free-old-fonts-download') &&
+    !answer.includes('qaqdfafd@gmail.com')
+  ) {
+    return answer
+  }
 
-  return answer.split(/(\/terms#refunds|qaqdfafd@gmail\.com)/).map((part, index) => {
-    if (part === '/terms#refunds') {
-      return (
-        <Link key={index} href='/terms#refunds' className={POLICY_LINK_CLASS}>
-          {part}
-        </Link>
-      )
-    }
-    if (part === 'qaqdfafd@gmail.com') {
-      return (
-        <a key={index} href='mailto:qaqdfafd@gmail.com' className={POLICY_LINK_CLASS}>
-          {part}
-        </a>
-      )
-    }
-    return <Fragment key={index}>{part}</Fragment>
-  })
+  return answer
+    .split(/(\/terms#refunds|\/free-old-fonts-download|qaqdfafd@gmail\.com)/)
+    .map((part, index) => {
+      if (part === '/terms#refunds') {
+        return (
+          <Link key={index} href='/terms#refunds' className={POLICY_LINK_CLASS}>
+            {part}
+          </Link>
+        )
+      }
+      if (part === '/free-old-fonts-download') {
+        return (
+          <Link key={index} href='/free-old-fonts-download' className={POLICY_LINK_CLASS}>
+            {part}
+          </Link>
+        )
+      }
+      if (part === 'qaqdfafd@gmail.com') {
+        return (
+          <a key={index} href='mailto:qaqdfafd@gmail.com' className={POLICY_LINK_CLASS}>
+            {part}
+          </a>
+        )
+      }
+      return <Fragment key={index}>{part}</Fragment>
+    })
 }
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'Pricing & Plans – Free Tools & Upcoming Pro Studio',
+    title: 'Pricing – Free Forever & $4.99 Pro Export Pass (One-Time)',
     description:
-      'Use OldFont.net free with no sign-up for 18 Unicode styles, 50+ fonts, 2x PNGs, and 24 TTF downloads, plus 5 free daily AI tries. Paid Pro plans are launching soon.',
+      'OldFont.net is free forever for 18 Unicode styles, 50+ font previews, 2x PNGs, 24 TTF downloads, and 2 free AI preview renders/day. The Pro Export Pass is $4.99 one-time with zero auto-renewal: 20 HD AI Render Credits plus 30-day unlimited outlined SVG, 4K PNG, and thermal stencil exports.',
     url,
-    keywords: ['oldfont pricing', 'free old font generator', 'ai font studio plans', 'vector svg font studio']
+    keywords: [
+      'oldfont pricing',
+      'free old font generator',
+      'pro export pass',
+      'outlined vector svg font studio',
+      'ai tattoo try on pricing'
+    ]
   })
 
 export default function PricingPage() {
@@ -77,6 +103,40 @@ export default function PricingPage() {
         { name: 'Home', url: HOME_URL },
         { name: 'Pricing', url }
       ]),
+      {
+        '@type': 'SoftwareApplication',
+        name: 'OldFont.net',
+        url: HOME_URL,
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'Web Browser',
+        description:
+          'Browser-based vintage typography studio with 18 Unicode copy-and-paste styles, 50+ curated fonts, 24 local .ttf downloads, Gemini-powered 3D material lettering and AI tattoo skin try-on, opentype.js true outlined vector SVG, 4K transparent PNG, and 300DPI mirrored thermal tattoo stencil exports.',
+        offers: [
+          {
+            '@type': 'Offer',
+            name: 'Free',
+            price: '0',
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+            description:
+              'Free forever: 18 Unicode copy styles, 50+ font previews, standard 2x PNG exports, 24 local .ttf downloads, and 2 free AI preview renders/day (1K watermarked) with free email sign-in.'
+          },
+          {
+            '@type': 'Offer',
+            name: 'Pro Export Pass',
+            price: '4.99',
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+            description:
+              'One-time $4.99 payment with zero auto-renewal: 20 never-expiring HD AI Render Credits, 30-day unlimited deterministic outlined vector SVG, 4K 300DPI transparent PNG, 300DPI mirrored thermal tattoo stencil PDF/SVG, and commercial & POD usage rights (Old Englishish Regular personal-use exception).'
+          }
+        ],
+        author: {
+          '@type': 'Organization',
+          name: 'OldFont.net',
+          url: HOME_URL
+        }
+      },
       faqSchema(faqs)
     ]
   }
@@ -84,78 +144,21 @@ export default function PricingPage() {
   return (
     <div className='space-y-12 pb-16 pt-6'>
       <header className='mx-auto max-w-3xl space-y-3 text-center'>
-        <p className='text-xs font-semibold uppercase tracking-widest text-brass'>Free Today · Paid Plans Launching Soon</p>
+        <p className='text-xs font-semibold uppercase tracking-widest text-brass'>
+          Two Simple Tiers · Billing Paused Pending Final Checkout Test
+        </p>
         <h1 className='font-display text-3xl font-bold text-ink sm:text-5xl'>
-          Free for Everyday Text. Planned Pro Tiers for Print &amp; Brands.
+          Free Forever, or a $4.99 One-Time Pro Export Pass.
         </h1>
         <p className='text-base text-gray-700 sm:text-lg'>
-          Copy 18 Unicode styles, preview 50+ vintage fonts, export standard 2× PNGs, and download 24 TTF files free with no account—plus 5 free daily AI credits with email sign-in while paid billing is finalized.
+          Free forever ($0, no account): 18 Unicode copy styles, 50+ font previews, standard 2x PNGs, 24 local .ttf
+          downloads, and 2 free AI preview renders per day with free email sign-in. When checkout opens: the $4.99
+          one-time Pro Export Pass with zero auto-renewal — 20 HD AI Render Credits plus 30 days of unlimited outlined
+          SVG, 4K transparent PNG, and 300DPI mirrored thermal tattoo stencil exports.
         </p>
       </header>
 
       <PricingSection />
-
-      {/* Comparison Matrix */}
-      <section className='space-y-4'>
-        <h2 className='text-center text-2xl font-semibold text-ink'>Current Free Tier vs. Planned Paid Tiers</h2>
-        <div className='overflow-x-auto rounded-2xl border border-brass/30 bg-white'>
-          <table className='w-full text-left text-sm text-gray-700'>
-            <thead className='bg-parchment/70 text-xs uppercase text-ink'>
-              <tr>
-                <th className='px-4 py-3'>Capability</th>
-                <th className='px-4 py-3'>Free (Active Now)</th>
-                <th className='px-4 py-3'>Starter Pass (Planned)</th>
-                <th className='px-4 py-3'>Pro Studio (Planned)</th>
-                <th className='px-4 py-3'>Studio Max (Planned)</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-brass/20'>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>18 Unicode Copy Styles &amp; 50+ Web Fonts</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>4K Transparent PNG Exports</td>
-                <td className='px-4 py-3'>Standard 2x Solid</td>
-                <td className='px-4 py-3'>7 Days Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited + Bulk</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Outlined Vector SVG (Cricut / AI)</td>
-                <td className='px-4 py-3'>—</td>
-                <td className='px-4 py-3'>7 Days Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Tattoo Mirrored Thermal Stencil</td>
-                <td className='px-4 py-3'>Preview only</td>
-                <td className='px-4 py-3'>Included</td>
-                <td className='px-4 py-3'>Unlimited</td>
-                <td className='px-4 py-3'>Unlimited</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>AI Text Effects, Skin Try-On &amp; Font Finder</td>
-                <td className='px-4 py-3'>5 credits / day (free sign-in)</td>
-                <td className='px-4 py-3'>50 credits (never expire)</td>
-                <td className='px-4 py-3'>300 credits / mo</td>
-                <td className='px-4 py-3'>1,200 credits / mo</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Commercial &amp; Etsy / POD Certificate</td>
-                <td className='px-4 py-3'>23 OFL/Apache TTFs free</td>
-                <td className='px-4 py-3'>Single project</td>
-                <td className='px-4 py-3'>Full Commercial + POD</td>
-                <td className='px-4 py-3'>Extended POD &amp; Client Rights</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section className='space-y-4'>
         <h2 className='text-center text-2xl font-semibold text-ink'>Frequently Asked Questions</h2>

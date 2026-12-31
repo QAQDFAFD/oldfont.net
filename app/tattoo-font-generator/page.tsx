@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import TattooLetteringStudio from '@/components/ai/TattooLetteringStudio'
+import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -27,22 +28,27 @@ const faqs = [
   {
     question: 'What are the best fonts for name and quote tattoos?',
     answer:
-      'Old English blackletter (UnifrakturCook, Pirata One) works well for bold forearms and chest pieces, while fine-line Typewriter (Special Elite) and flowing Calligraphy scripts (Eagle Lake, Monsieur La Doulaise) suit wrists, ribs, and collarbones.'
+      'Old English blackletter (UnifrakturCook, Unifraktur Maguntia, Pirata One, Texturina) works well for bold forearms and chest pieces, while fine-line Typewriter (Special Elite) and flowing Calligraphy scripts (Eagle Lake, Monsieur La Doulaise, Meddon) suit wrists, ribs, and collarbones. All 9 tattoo studio fonts are locally hosted .ttf files that export as true outlined vector paths.'
   },
   {
     question: 'How do I preview a tattoo font on my skin before getting inked?',
     answer:
-      'Use the Tattoo Skin Try-On Studio above to choose your placement or upload a photo of your own arm, collarbone, or wrist. Adjust size, rotation, and ink opacity, or run AI Photorealistic Skin Try-On.'
+      'Use the Tattoo Skin Try-On Studio above: choose a body location hint (Forearm, Collarbone, Wrist, Neck, Chest, or Back), upload your own real body photo (compressed locally to 1536px) or pick one of 3 built-in royalty-free sample body-part images, then drag or slide position and rotation. Run AI Photorealistic Skin Try-On to see realistic healed black/slightly-gray ink blended with skin pores, lighting, and curvature, then drag the Before/After comparison slider. Free email sign-in includes 2 free 1K preview renders per day.'
   },
   {
     question: 'Can my tattoo artist use the exported stencil?',
     answer:
-      'Yes. Use the Tattoo Stencil SVG export (with optional horizontal mirror flip) to hand your artist a crisp black-on-white vector outline ready for thermal transfer paper.'
+      'Yes. Open the 300DPI Mirrored Thermal Tattoo Stencil panel in the studio for the exact same text and font. Choose Outline Only (Thermal Transfer) or Solid Black Fill, pick a 3", 4", 5", or 6" physical width at 300DPI with a printed size ruler, and keep the default horizontal mirror ON (Mirrored for Thermal Paper — Mirrored for direct skin transfer). Download a clean SVG, print-ready PNG, or exact-size PDF. The Pro Export Pass ($4.99 one-time, zero auto-renewal) unlocks watermark-free stencil downloads plus outlined vector SVG and 4K exports.'
   },
   {
     question: 'Do you support Roman numeral date tattoos?',
     answer:
-      'Yes. Pick any birth or anniversary date in the Roman Numeral Date Tattoo Helper inside the studio above to convert it automatically and preview it in classical engraved Cinzel lettering.'
+      'Yes. Pick any birth or anniversary date in the Roman Numeral Date Tattoo Helper inside the studio above to convert it automatically and preview it in classical engraved Cinzel lettering, then try it on skin or export a 300DPI mirrored thermal stencil.'
+  },
+  {
+    question: 'Does AI tattoo try-on alter the rest of my photo?',
+    answer:
+      'The Gemini image engine is instructed to keep every other region of your target photo untouched—same person, background, clothing, lighting, and aspect ratio—while rendering only the exact glyph reference text as realistic black/slightly-gray healed tattoo ink on the chosen body area. Your photos are compressed locally to ≤1536px before upload and never stored by OldFont.net.'
   }
 ]
 
@@ -50,7 +56,7 @@ export const generateMetadata = (): Metadata =>
   buildToolMetadata({
     title: 'Tattoo Font Generator – Skin Try-On, Roman Numerals & Thermal Stencil',
     description:
-      'Preview tattoo fonts on skin for free: Old English, cursive script, fine-line typewriter & Roman numeral dates. Upload your arm photo and export a mirror-ready tattoo stencil.',
+      'Preview tattoo fonts on skin with AI try-on: Old English, gothic, cursive script, fine-line typewriter & Roman numeral dates. Upload or use a sample body photo, compare Before/After, and export a 300DPI mirrored thermal stencil (SVG, PNG, PDF).',
     url,
     keywords: [
       'tattoo font generator',
@@ -70,7 +76,7 @@ export default function TattooFontGeneratorPage() {
         name: 'OldFont Tattoo Font Generator & Skin Try-On',
         url,
         description:
-          'Preview tattoo lettering in Old English, cursive script, typewriter, and Roman numerals on skin and export thermal transfer stencils.'
+          'AI tattoo skin try-on with exact glyph reference, Before/After comparison slider, and 300DPI mirrored thermal tattoo stencil SVG/PDF export in Old English, gothic, cursive, typewriter, and Roman numerals.'
       }),
       breadcrumbSchema([
         { name: 'Home', url: HOME_URL },
@@ -94,6 +100,8 @@ export default function TattooFontGeneratorPage() {
           Test tattoo names, Roman numeral dates, and fine-line quotes before visiting your artist. Preview lettering blended onto skin, copy Unicode script, or export a mirror-ready stencil.
         </p>
       </header>
+
+      <FinishedWorkGallery variant='tattoo' showStudioLink={false} />
 
       <TattooLetteringStudio />
 

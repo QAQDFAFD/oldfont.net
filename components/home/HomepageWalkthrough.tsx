@@ -29,13 +29,13 @@ const STEPS: WalkthroughStep[] = [
   },
   {
     num: '02',
-    title: 'DeepSeek AI Rewrite & Foil Finish',
+    title: 'Gemini 3D Material Lettering',
     shortLabel: 'AI Copywriter + 3D Material Shader',
     summary:
-      'Rewrite modern copy into 1590s Shakespearean or 1920s Art Deco phrasing, then render glyph-locked 24K foil, carved oak, or liquid chrome without spelling hallucinations.',
+      'Render glyph-locked 24K gold foil, carved oak, liquid chrome, gothic silver, or wax-seal lettering from a deterministic glyph reference—with transparent PNG cutouts and matching outlined SVG.',
     ctaLabel: 'Try AI Text Effects',
     ctaHref: '/ai-font-generator',
-    metric: '100% Exact Spelling · DeepSeek AI'
+    metric: '100% Exact Spelling · Gemini Image AI'
   },
   {
     num: '03',

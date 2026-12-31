@@ -62,8 +62,8 @@ export default function AuthModal() {
           )}
           <p className='text-sm text-muted dark:text-muted-dark'>
             {supabaseConfigured
-              ? 'Enter your email for a passwordless magic link to unlock 5 daily AI renders, sync credits, and Pro license.'
-              : 'Unicode copy & font previews never need sign-in. Sign in with your email to unlock 5 daily DeepSeek AI SVG & style credits.'}
+              ? 'Enter your email for a passwordless magic link to unlock 2 free daily AI preview renders, sync credits, and Pro Export Pass access.'
+              : 'Unicode copy & font previews never need sign-in. Sign in with your email to unlock 2 free daily AI preview renders (Gemini material lettering & AI tattoo try-on).'}
           </p>
         </div>
 

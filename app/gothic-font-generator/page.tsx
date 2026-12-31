@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import StudioUpgradeStrip from '@/components/studio/StudioUpgradeStrip'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -95,6 +96,8 @@ export default function GothicFontGeneratorPage() {
         description='Copy bold Fraktur, gothic cross frames, and medieval crest lettering straight into bios and gamer tags.'
         styles={['bold-fraktur', 'fraktur', 'gothic-cross', 'medieval-crest', 'double-struck', 'small-caps']}
       />
+
+      <StudioUpgradeStrip />
 
       <section className='space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Gothic &amp; Blackletter Graphics Studio</h2>

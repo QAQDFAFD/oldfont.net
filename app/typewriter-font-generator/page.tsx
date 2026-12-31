@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
+import ProStudioLinkLine from '@/components/studio/ProStudioLinkLine'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -102,6 +103,8 @@ export default function TypewriterFontGeneratorPage() {
         defaultSurface='newspaper'
         showTattooControls
       />
+
+      <ProStudioLinkLine />
 
       <EraCopywriterWidget defaultEra='noir-1940s' />
 

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import ProStudioLinkLine from '@/components/studio/ProStudioLinkLine'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -135,6 +136,8 @@ export default function RetroFontGeneratorPage() {
           allowedFontIds={retroFontIds}
         />
       </section>
+
+      <ProStudioLinkLine />
 
       <section className='space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Retro lettering by job</h2>

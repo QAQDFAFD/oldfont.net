@@ -38,11 +38,11 @@ export default function SiteFooter() {
               AI &amp; Design Studio
             </p>
             <ul className='mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300'>
-              <li><Link href='/ai-font-generator' className='hover:text-brass'>AI 3D &amp; Foil Text Effects</Link></li>
+              <li><Link href='/ai-font-generator' className='hover:text-brass'>AI 3D Material Lettering</Link></li>
               <li><Link href='/vintage-logo-maker' className='hover:text-brass'>Vintage Logo &amp; Badge Maker</Link></li>
               <li><Link href='/font-identifier' className='hover:text-brass'>AI Font Identifier</Link></li>
               <li><Link href='/free-old-fonts-download' className='hover:text-brass'>Free Old Fonts Download (24 TTF)</Link></li>
-              <li><Link href='/pricing' className='hover:text-brass'>Pro Pricing &amp; POD Licensing</Link></li>
+              <li><Link href='/pricing' className='hover:text-brass'>Pricing · $4.99 Pro Export Pass</Link></li>
             </ul>
           </div>
 

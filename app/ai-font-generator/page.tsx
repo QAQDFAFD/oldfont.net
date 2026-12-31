@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import AiTextEffectStudio from '@/components/ai/AiTextEffectStudio'
 import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
+import MaterialLetteringStudio from '@/components/ai/MaterialLetteringStudio'
+import BeforeAfterCorridor from '@/components/studio/BeforeAfterCorridor'
+import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
 import { buildToolMetadata } from '@/lib/seo'
 import { applicationSchema, breadcrumbSchema, faqSchema } from '@/lib/schema'
 import { HOME_URL, pageUrl } from '@/lib/site'
@@ -10,34 +12,44 @@ const url = pageUrl('/ai-font-generator')
 
 const faqs = [
   {
-    question: 'Why does OldFont AI keep spelling 100% accurate?',
+    question: 'Does OldFont AI build custom font files?',
     answer:
-      'Generic AI image generators frequently misspell letters or invent weird glyphs. OldFont anchors every render to real typographic font geometry first, then applies metallic gold, carved oak, liquid chrome, or letterpress materials.'
+      'No. OldFont AI is a finished vintage, gothic, and Old English art-lettering material renderer plus a true outlined vector studio—not a custom font compiler. Gemini image rendering produces finished 3D material artwork, and opentype.js converts the exact text into true <path> outlined vector SVG. Free open-source .ttf font files are available on our Free Old Fonts Download page (/free-old-fonts-download).'
   },
   {
-    question: 'Do I get free AI credits every day?',
+    question: 'Why does OldFont AI keep spelling 100% accurate?',
     answer:
-      'Yes. Sign in free with your email to get 5 free daily AI credits across SVG text effects, era rewrites, tattoo try-on, and font matching. Paid plans with higher monthly limits are launching soon.'
+      'OldFont AI uses a two-stage glyph-locked workflow. First, your browser draws a deterministic high-contrast glyph reference image using the real selected Old English, gothic, or vintage font. Then Gemini applies only the physical material, depth, and lighting while preserving every letter spelling, glyph shape, and layout from that reference—so no garbled AI spelling.'
+  },
+  {
+    question: 'Do I get free AI renders every day?',
+    answer:
+      'Yes. Free email sign-in includes 2 free AI preview renders per day at 1K watermarked preview quality across 3D material lettering and AI tattoo skin try-on. The $4.99 one-time Pro Export Pass adds 20 HD AI Render Credits that never expire (1 credit = 2K transparent/high-res, optional 2 credits = 4K print-ready) plus 30 days of unlimited deterministic outlined SVG, 4K transparent PNG, and 300DPI mirrored thermal stencil exports. Paid checkout is currently paused while billing is finalized.'
   },
   {
     question: 'Can I use AI-rendered lettering for Etsy, Shopify, or client logos?',
     answer:
-      'Yes—commercial usage rights depend on the underlying font license (23 of our 24 hosted TTF fonts use SIL OFL or Apache 2.0). Dedicated Pro plans with downloadable Commercial & POD Usage License Certificates are launching soon.'
+      'Yes with the Pro Export Pass. Commercial & POD usage rights cover all rendered lettering artwork and SIL OFL/Apache font outlines, with one personal-use exception: Old Englishish Regular. Free previews are for evaluation and personal preview use.'
+  },
+  {
+    question: 'What download formats are included for 3D material lettering?',
+    answer:
+      'After Gemini renders your material lettering, OldFont.net extracts a clean alpha matte from the pure black or white backdrop and gives you a transparent PNG plus the original showcase version. Pro Export Pass unlocks watermark-free 2K or 4K transparent PNGs and a matching opentype.js outlined vector SVG (<path> only, zero <text>).'
   }
 ]
 
 export const generateMetadata = (): Metadata =>
   buildToolMetadata({
-    title: 'AI Font Generator – Gold Foil, Chrome, 3D Wood & Vintage Text Effects',
+    title: 'AI Font Generator – 3D Gold Foil, Chrome & Outlined SVG',
     description:
-      'Generate 3D gold foil, carved oak, liquid chrome, 1890s letterpress, and neon text effects with 100% accurate spelling. Powered by real vintage fonts + AI styling.',
+      'Render glyph-locked 3D antique gold foil, liquid chrome, carved oak, gothic silver, distressed print, and wax seal art lettering with Gemini. Download transparent PNG cutouts and true opentype.js outlined vector SVG. 2 free AI preview renders daily.',
     url,
     keywords: [
       'ai font generator',
-      'ai font generators',
-      'ai text effect generator',
-      '3d text generator ai',
-      'gold foil text generator',
+      'ai material lettering',
+      '3d gold foil text generator',
+      'liquid chrome text generator',
+      'outlined vector svg font generator',
       'vintage text effect generator'
     ]
   })
@@ -47,10 +59,10 @@ export default function AiFontGeneratorPage() {
     '@context': 'https://schema.org',
     '@graph': [
       applicationSchema({
-        name: 'OldFont AI Font & Text Effect Generator',
+        name: 'OldFont AI Material Lettering & Outlined Vector Studio',
         url,
         description:
-          'Create glyph-locked AI vintage text effects in 24K gold foil, carved wood, liquid chrome, and 1890s letterpress.'
+          'Glyph-locked Gemini 3D material art lettering studio with transparent PNG alpha cutouts, 4K 300DPI exports, and true opentype.js outlined vector SVG—not custom font binaries.'
       }),
       breadcrumbSchema([
         { name: 'Home', url: HOME_URL },
@@ -66,43 +78,38 @@ export default function AiFontGeneratorPage() {
         <nav aria-label='Breadcrumb' className='text-sm text-gray-600'>
           <Link href='/' className='underline'>Home</Link> / AI Font Generator
         </nav>
-        <p className='text-xs font-semibold uppercase tracking-wide text-brass'>Glyph-Locked AI Typography</p>
+        <p className='text-xs font-semibold uppercase tracking-wide text-brass'>
+          Glyph-Locked Gemini Material Lettering + True Outlined Vector Studio
+        </p>
         <h1 className='text-3xl font-semibold text-ink sm:text-4xl'>
-          AI Font Generator – Vintage 3D, Gold Foil &amp; Chrome Text Effects
+          AI Font Generator – 3D Material Art Lettering &amp; Outlined Vector Studio
         </h1>
         <p className='max-w-3xl text-lg text-gray-700'>
-          Turn any Old English, gothic, serif, or retro typeface into photorealistic 24K gold foil, carved oak, liquid chrome, or debossed 1890s letterpress—without garbled AI spelling.
+          Turn any Old English, gothic, or vintage phrase into finished 3D antique gold foil, liquid chrome, carved oak
+          &amp; brass, gothic silver, distressed print, or wax-seal art lettering with 100% locked spelling. This is a
+          finished art-lettering renderer and true outlined vector studio—not a custom font-file builder. Need free
+          open-source <code>.ttf</code> files?{' '}
+          <Link href='/free-old-fonts-download' className='font-semibold underline underline-offset-4'>
+            Download 24 verified .ttf fonts →
+          </Link>
         </p>
       </header>
 
-      <AiTextEffectStudio initialText='OldFont' initialFontId='unifraktur' />
+      <FinishedWorkGallery
+        ids={['gold-foil', 'liquid-chrome', 'outlined-svg', 'forearm-tryon', 'thermal-stencil']}
+        showStudioLink={false}
+      />
+
+      <MaterialLetteringStudio initialText='OldFont' initialFontId='unifraktur' />
+
+      <BeforeAfterCorridor />
 
       <EraCopywriterWidget defaultEra='shakespearean' />
 
-      <section className='rounded-2xl border border-brass/30 bg-gradient-to-br from-parchment/60 to-white p-6 sm:p-8'>
-        <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-          <div className='space-y-2'>
-            <span className='rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-semibold text-white'>
-              Studio / POD Max Roadmap
-            </span>
-            <h2 className='text-2xl font-semibold text-ink'>
-              Need a Custom Installable .TTF Font Package?
-            </h2>
-            <p className='max-w-2xl text-sm text-gray-700'>
-              Studio / POD Max members can export outlined SVG alphabets today and reserve priority access to our upcoming full A–Z custom AI `.TTF/.OTF` font compiler for Mac, Windows, Canva, and Procreate.
-            </p>
-          </div>
-          <Link
-            href='/pricing'
-            className='shrink-0 rounded-xl bg-brass px-5 py-3 text-sm font-semibold text-white shadow hover:bg-brass/90'
-          >
-            View Studio Plans →
-          </Link>
-        </div>
-      </section>
-
       <section className='space-y-4'>
-        <h2 className='text-2xl font-semibold text-ink'>Real Typography + AI Materials vs. Raw Prompt Generators</h2>
+        <h2 className='text-2xl font-semibold text-ink'>
+          Real Font Glyph Lock + Gemini Materials vs. Raw Prompt Generators
+        </h2>
         <div className='overflow-x-auto rounded-xl border border-brass/30 bg-white'>
           <table className='w-full text-left text-sm text-gray-700'>
             <thead className='bg-parchment/70 text-xs uppercase text-ink'>
@@ -115,18 +122,23 @@ export default function AiFontGeneratorPage() {
             <tbody className='divide-y divide-brass/20'>
               <tr>
                 <td className='px-4 py-3 font-semibold text-ink'>Spelling &amp; Letter Accuracy</td>
-                <td className='px-4 py-3'>100% locked to authentic font glyphs</td>
+                <td className='px-4 py-3'>100% locked to a deterministic real-font glyph reference</td>
                 <td className='px-4 py-3'>Frequent typos and warped letters</td>
               </tr>
               <tr>
-                <td className='px-4 py-3 font-semibold text-ink'>Transparent Alpha &amp; Vector SVG</td>
-                <td className='px-4 py-3'>Instant 4K PNG &amp; outlined SVG</td>
-                <td className='px-4 py-3'>Flat JPG/PNG with messy background</td>
+                <td className='px-4 py-3 font-semibold text-ink'>Transparent Cutout &amp; True Vector SVG</td>
+                <td className='px-4 py-3'>Alpha-matte transparent PNG (2K/4K) + opentype.js outlined &lt;path&gt; SVG</td>
+                <td className='px-4 py-3'>Flat JPG/PNG with a messy background or fake &lt;text&gt; SVG</td>
               </tr>
               <tr>
-                <td className='px-4 py-3 font-semibold text-ink'>Historical Font Matching</td>
-                <td className='px-4 py-3'>52+ curated Fraktur, Serif, Typewriter &amp; Wood-Type faces</td>
+                <td className='px-4 py-3 font-semibold text-ink'>Material Library</td>
+                <td className='px-4 py-3'>6 curated physical presets: gold foil, liquid chrome, distressed print, carved oak &amp; brass, gothic silver, wax seal</td>
                 <td className='px-4 py-3'>Unpredictable random styles</td>
+              </tr>
+              <tr>
+                <td className='px-4 py-3 font-semibold text-ink'>Custom Font Binaries</td>
+                <td className='px-4 py-3'>Not offered — free open-source .ttf downloads instead</td>
+                <td className='px-4 py-3'>No guarantee of usable font files</td>
               </tr>
             </tbody>
           </table>
@@ -146,10 +158,12 @@ export default function AiFontGeneratorPage() {
       </section>
 
       <nav aria-label='Related tools' className='flex flex-wrap gap-4 text-sm font-semibold text-ink underline underline-offset-4'>
+        <Link href='/old-english-font-generator'>Old English font generator</Link>
+        <Link href='/gothic-font-generator'>Gothic font generator</Link>
+        <Link href='/tattoo-font-generator'>AI tattoo skin try-on</Link>
         <Link href='/vintage-logo-maker'>Vintage logo &amp; badge maker</Link>
-        <Link href='/tattoo-font-generator'>Tattoo font try-on</Link>
-        <Link href='/font-identifier'>AI font identifier</Link>
-        <Link href='/pricing'>Pricing &amp; AI credits</Link>
+        <Link href='/free-old-fonts-download'>Free .ttf font downloads</Link>
+        <Link href='/pricing'>Pricing &amp; Pro Export Pass</Link>
       </nav>
       <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
     </div>

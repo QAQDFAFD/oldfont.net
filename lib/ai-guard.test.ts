@@ -82,7 +82,7 @@ describe('ai-guard anti-abuse & auth protection', () => {
     expect(getSessionFromRequest(req)).toBeNull()
   })
 
-  it('enforces burst rate limit (2 req / 15s) and daily quota of 5 across IP, email, and cookie', () => {
+  it('enforces burst rate limit (2 req / 15s) and daily quota of 2 across IP, email, and cookie', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))
 
@@ -94,52 +94,61 @@ describe('ai-guard anti-abuse & auth protection', () => {
       sessionCookie: cookieA
     }
 
-    // Request 1 & 2 succeed
+    // Request 1 succeeds
     const r1 = enforceAiGuard(makeAiRequest(reqArgs), 'textEffect')
     expect(r1.ok).toBe(true)
-    if (r1.ok) expect(r1.remainingToday).toBe(4)
+    if (r1.ok) expect(r1.remainingToday).toBe(1)
 
+    // Request 2 succeeds and consumes the 2/day free preview quota
     const r2 = enforceAiGuard(makeAiRequest(reqArgs), 'textEffect')
     expect(r2.ok).toBe(true)
-    if (r2.ok) expect(r2.remainingToday).toBe(3)
+    if (r2.ok) expect(r2.remainingToday).toBe(0)
 
     // 3rd request within 15s hits burst rate limit
     const rBurst = enforceAiGuard(makeAiRequest(reqArgs), 'textEffect')
     expect(rBurst.ok).toBe(false)
     if (!rBurst.ok) expect(rBurst.code).toBe('RATE_LIMITED')
 
-    // Advance 16s and finish remaining 3 daily credits (3, 4, 5)
+    // Advance 16s: daily quota of 2 is exhausted (per IP, email, and signed cookie)
     vi.advanceTimersByTime(16_000)
-    expect(enforceAiGuard(makeAiRequest(reqArgs), 'textEffect').ok).toBe(true)
-    expect(enforceAiGuard(makeAiRequest(reqArgs), 'textEffect').ok).toBe(true)
+    const rQuota = enforceAiGuard(makeAiRequest(reqArgs), 'textEffect')
+    expect(rQuota.ok).toBe(false)
+    if (!rQuota.ok) expect(rQuota.code).toBe('QUOTA_EXCEEDED')
 
-    vi.advanceTimersByTime(16_000)
-    const r5 = enforceAiGuard(makeAiRequest(reqArgs), 'textEffect')
-    expect(r5.ok).toBe(true)
-    if (r5.ok) {
-      expect(r5.remainingToday).toBe(0)
-      // Even if someone switches email from the same IP, IP quota stops them
-      const cookieB = createSessionCookieValue('second@example.com', 'free')
-      const r6SameIp = enforceAiGuard(
-        makeAiRequest({ ...reqArgs, sessionCookie: cookieB }),
-        'textEffect'
-      )
-      expect(r6SameIp.ok).toBe(false)
-      if (!r6SameIp.ok) expect(r6SameIp.code).toBe('QUOTA_EXCEEDED')
+    // Even if someone switches email from the same IP, IP quota stops them
+    const cookieB = createSessionCookieValue('second@example.com', 'free')
+    const rSameIp = enforceAiGuard(
+      makeAiRequest({ ...reqArgs, sessionCookie: cookieB }),
+      'textEffect'
+    )
+    expect(rSameIp.ok).toBe(false)
+    if (!rSameIp.ok) expect(rSameIp.code).toBe('QUOTA_EXCEEDED')
 
-      // Even if IP rotates, same signed quota cookie stops them
-      const r6DifferentIp = enforceAiGuard(
-        makeAiRequest({
-          ...reqArgs,
-          ip: '198.51.100.99',
-          sessionCookie: cookieA,
-          quotaCookie: r5.quotaCookieValue
-        }),
-        'textEffect'
-      )
-      expect(r6DifferentIp.ok).toBe(false)
-      if (!r6DifferentIp.ok) expect(r6DifferentIp.code).toBe('QUOTA_EXCEEDED')
-    }
+    // Even if IP rotates, same signed quota cookie stops them
+    const rDifferentIp = enforceAiGuard(
+      makeAiRequest({
+        ...reqArgs,
+        ip: '198.51.100.99',
+        sessionCookie: cookieA,
+        quotaCookie: r2.ok ? r2.quotaCookieValue : undefined
+      }),
+      'textEffect'
+    )
+    expect(rDifferentIp.ok).toBe(false)
+    if (!rDifferentIp.ok) expect(rDifferentIp.code).toBe('QUOTA_EXCEEDED')
+  })
+
+  it('allows Pro Export Pass accounts up to 20 HD AI renders and supports 2-credit 4K cost override', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))
+    const proCookie = createSessionCookieValue('pro@example.com', 'pro')
+    const r1 = enforceAiGuard(
+      makeAiRequest({ ip: '203.0.113.50', origin: 'https://oldfont.net', secFetchSite: 'same-origin', sessionCookie: proCookie }),
+      'materialLettering',
+      2
+    )
+    expect(r1.ok).toBe(true)
+    if (r1.ok) expect(r1.remainingToday).toBe(18)
   })
 
   it('caps sign-in attempts per IP at 10 per hour', () => {

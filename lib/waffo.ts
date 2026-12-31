@@ -2,8 +2,7 @@ import crypto from 'node:crypto'
 import {
   Environment,
   Waffo,
-  type CreateOrderParams,
-  type CreateSubscriptionParams
+  type CreateOrderParams
 } from '@waffo/waffo-node'
 import { getPlanById, type BillingInterval, type PlanTier } from '@/lib/billing'
 
@@ -98,7 +97,7 @@ export function generateWaffoRequestId(prefix: string): string {
 
 export function resolveWaffoCheckoutSpec(
   planId: Exclude<PlanTier, 'free'>,
-  interval: BillingInterval
+  _interval: BillingInterval = 'one_time'
 ): {
   mode: 'order' | 'subscription'
   amount: string
@@ -106,24 +105,13 @@ export function resolveWaffoCheckoutSpec(
   description: string
   periodInterval?: '1' | '12'
 } {
+  void _interval
   const plan = getPlanById(planId)
-  if (planId === 'starter' || interval === 'one_time') {
-    return {
-      mode: 'order',
-      amount: (plan.oneTimePriceUsd ?? 4.99).toFixed(2),
-      currency: 'USD',
-      description: `${plan.name} - 7-Day Pass & Vector Exports`
-    }
-  }
-
-  const isYearly = interval === 'yearly'
-  const numericAmount = isYearly ? plan.yearlyPriceUsd : plan.monthlyPriceUsd
   return {
-    mode: 'subscription',
-    amount: numericAmount.toFixed(2),
+    mode: 'order',
+    amount: (plan.oneTimePriceUsd ?? plan.priceUsd).toFixed(2),
     currency: 'USD',
-    description: `${plan.name} (${isYearly ? 'Annual' : 'Monthly'})`,
-    periodInterval: isYearly ? '12' : '1'
+    description: `${plan.name} - One-Time Export Pass`
   }
 }
 
@@ -178,14 +166,13 @@ export function extractWaffoRedirectUrl(action?: string | null): string | null {
 
 export function buildWaffoOrderParams(input: {
   origin: string
-  planId: 'starter' | 'pro' | 'studio'
+  planId: Exclude<PlanTier, 'free'>
   interval?: BillingInterval
   userId?: string | null
   email?: string | null
   returnPath?: string
 }): CreateOrderParams {
-  const interval: BillingInterval = input.interval ?? (input.planId === 'starter' ? 'one_time' : 'yearly')
-  const spec = resolveWaffoCheckoutSpec(input.planId, interval)
+  const spec = resolveWaffoCheckoutSpec(input.planId, input.interval ?? 'one_time')
   const paymentRequestId = generateWaffoRequestId('ord')
   const safeReturnPath = input.returnPath?.startsWith('/') ? input.returnPath : '/account'
   const separator = safeReturnPath.includes('?') ? '&' : '?'
@@ -193,7 +180,7 @@ export function buildWaffoOrderParams(input: {
   const userEmail = (input.email || 'guest@oldfont.net').slice(0, 128)
   const extendInfo = JSON.stringify({
     planId: input.planId,
-    interval,
+    interval: 'one_time',
     userId,
     userEmail
   })
@@ -206,7 +193,7 @@ export function buildWaffoOrderParams(input: {
     orderDescription: spec.description.slice(0, 128),
     orderRequestedAt: new Date().toISOString(),
     notifyUrl: `${input.origin}/api/waffo/webhook`,
-    successRedirectUrl: `${input.origin}${safeReturnPath}${separator}checkout=success&provider=waffo&plan=${input.planId}&interval=${interval}&requestId=${paymentRequestId}`,
+    successRedirectUrl: `${input.origin}${safeReturnPath}${separator}checkout=success&provider=waffo&plan=${input.planId}&interval=one_time&requestId=${paymentRequestId}`,
     failedRedirectUrl: `${input.origin}/pricing?checkout=failed&provider=waffo`,
     cancelRedirectUrl: `${input.origin}/pricing?checkout=cancelled&provider=waffo`,
     userInfo: {
@@ -220,67 +207,9 @@ export function buildWaffoOrderParams(input: {
       cashierLanguage: 'en'
     },
     goodsInfo: {
-      goodsId: `oldfont_${input.planId}_${interval}`,
+      goodsId: `oldfont_${input.planId}_one_time`,
       goodsName: spec.description,
       goodsCategory: 'DIGITAL_GOODS',
-      goodsUrl: `${input.origin}/pricing`,
-      goodsQuantity: 1
-    },
-    extendInfo
-  }
-}
-
-export function buildWaffoSubscriptionParams(input: {
-  origin: string
-  planId: Exclude<PlanTier, 'free' | 'starter'>
-  interval: Exclude<BillingInterval, 'one_time'>
-  userId?: string | null
-  email?: string | null
-  returnPath?: string
-}): CreateSubscriptionParams {
-  const spec = resolveWaffoCheckoutSpec(input.planId, input.interval)
-  const subscriptionRequest = generateWaffoRequestId('sub')
-  const safeReturnPath = input.returnPath?.startsWith('/') ? input.returnPath : '/account'
-  const separator = safeReturnPath.includes('?') ? '&' : '?'
-  const userId = (input.userId || `guest_${crypto.randomBytes(4).toString('hex')}`).slice(0, 64)
-  const userEmail = (input.email || 'guest@oldfont.net').slice(0, 128)
-  const extendInfo = JSON.stringify({
-    planId: input.planId,
-    interval: input.interval,
-    userId,
-    userEmail
-  })
-
-  return {
-    subscriptionRequest,
-    merchantSubscriptionId: `of_sub_${subscriptionRequest}`.slice(0, 64),
-    currency: spec.currency,
-    amount: spec.amount,
-    requestedAt: new Date().toISOString(),
-    notifyUrl: `${input.origin}/api/waffo/webhook`,
-    successRedirectUrl: `${input.origin}${safeReturnPath}${separator}checkout=success&provider=waffo&plan=${input.planId}&interval=${input.interval}&subReq=${subscriptionRequest}`,
-    failedRedirectUrl: `${input.origin}/pricing?checkout=failed&provider=waffo`,
-    cancelRedirectUrl: `${input.origin}/pricing?checkout=cancelled&provider=waffo`,
-    subscriptionManagementUrl: `${input.origin}/account`,
-    productInfo: {
-      description: spec.description.slice(0, 128),
-      periodType: 'MONTHLY',
-      periodInterval: spec.periodInterval || '1'
-    },
-    userInfo: {
-      userId,
-      userEmail,
-      userTerminal: 'WEB'
-    },
-    paymentInfo: {
-      productName: 'SUBSCRIPTION',
-      payMethodType: 'CREDITCARD,DEBITCARD,APPLEPAY,GOOGLEPAY',
-      cashierLanguage: 'en'
-    },
-    goodsInfo: {
-      goodsId: `oldfont_${input.planId}_${input.interval}`,
-      goodsName: spec.description,
-      goodsCategory: 'DIGITAL_SUBSCRIPTION',
       goodsUrl: `${input.origin}/pricing`,
       goodsQuantity: 1
     },

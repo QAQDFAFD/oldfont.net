@@ -199,3 +199,94 @@ export const LOCAL_FONT_FILE_BY_ID: Record<string, string> = {
   bokor: 'Bokor-Regular.ttf',
   cormorant: 'CormorantGaramond-Regular.ttf'
 }
+
+// The single personal-use exception in the 24 local .ttf library.
+LOCAL_FONT_FILE_BY_ID['old-englishish'] = 'OldEnglishish-Regular.ttf'
+
+export type LocalOutlineFont = {
+  id: string
+  label: string
+  fileName: string
+  license: 'SIL Open Font License' | 'Apache License 2.0' | 'Free for personal use'
+  commercialAllowed: boolean
+}
+
+export const LOCAL_OUTLINE_FONTS: LocalOutlineFont[] = [
+  { id: 'unifraktur-maguntia', label: 'Old English Unifraktur Maguntia', fileName: 'OldEnglish-Charset-UnifrakturMaguntia.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'old-englishish', label: 'Old Englishish Regular (Personal Use)', fileName: 'OldEnglishish-Regular.ttf', license: 'Free for personal use', commercialAllowed: false },
+  { id: 'unifraktur', label: 'UnifrakturCook Bold', fileName: 'UnifrakturCook-Bold.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'pirata', label: 'Pirata One', fileName: 'PirataOne-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'texturina', label: 'Texturina', fileName: 'Texturina-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'grenze-gotisch', label: 'Grenze Gotisch', fileName: 'GrenzeGotisch-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'germania-one', label: 'Germania One', fileName: 'GermaniaOne-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'astloch', label: 'Astloch', fileName: 'Astloch-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'bokor', label: 'Bokor', fileName: 'Bokor-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'uncial-antiqua', label: 'Uncial Antiqua', fileName: 'UncialAntiqua-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'almendra', label: 'Almendra SC', fileName: 'AlmendraSC-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'cinzel', label: 'Cinzel Decorative', fileName: 'CinzelDecorative-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'playfair-display', label: 'Playfair Display', fileName: 'PlayfairDisplay-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'cormorant', label: 'Cormorant Garamond', fileName: 'CormorantGaramond-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'eb-garamond', label: 'EB Garamond', fileName: 'EBGaramond-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'abril-fatface', label: 'Abril Fatface', fileName: 'AbrilFatface-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'typewriter', label: 'Special Elite (Typewriter)', fileName: 'SpecialElite-Regular.ttf', license: 'Apache License 2.0', commercialAllowed: true },
+  { id: 'rye', label: 'Rye', fileName: 'Rye-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'sancreek', label: 'Sancreek', fileName: 'Sancreek-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'eagle-lake', label: 'Eagle Lake', fileName: 'EagleLake-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'meddon', label: 'Meddon', fileName: 'Meddon-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'monsieur-la-doulaise', label: 'Monsieur La Doulaise', fileName: 'MonsieurLaDoulaise-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'vt323', label: 'VT323', fileName: 'VT323-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true },
+  { id: 'press-start', label: 'Press Start 2P', fileName: 'PressStart2P-Regular.ttf', license: 'SIL Open Font License', commercialAllowed: true }
+]
+
+export const LOCAL_OUTLINE_FONT_BY_ID: Record<string, LocalOutlineFont> = Object.fromEntries(
+  LOCAL_OUTLINE_FONTS.map(font => [font.id, font])
+)
+
+export function hasLocalOutlineFont(fontId: string): boolean {
+  return Boolean(LOCAL_FONT_FILE_BY_ID[fontId])
+}
+
+export function getLocalOutlineFontUrl(fontId: string): string | null {
+  const fileName = LOCAL_FONT_FILE_BY_ID[fontId]
+  return fileName ? `/fonts/${fileName}` : null
+}
+
+// Nearest outline-able local font (one-click fallback for non-local Google/system fonts).
+export const NEAREST_LOCAL_FONT_BY_ID: Record<string, string> = {
+  inter: 'cormorant',
+  medieval: 'texturina',
+  fell: 'eb-garamond',
+  'almendra-regular': 'almendra',
+  'almendra-display': 'almendra',
+  'cormorant-unicase': 'cormorant',
+  'cinzel-plain': 'cinzel',
+  'inknut-antiqua': 'uncial-antiqua',
+  grenze: 'grenze-gotisch',
+  metamorphous: 'texturina',
+  'crimson-text': 'cormorant',
+  'libre-baskerville': 'playfair-display',
+  merriweather: 'playfair-display',
+  arvo: 'playfair-display',
+  lora: 'cormorant',
+  rokkitt: 'playfair-display',
+  'josefin-slab': 'playfair-display',
+  cardo: 'eb-garamond',
+  vollkorn: 'eb-garamond',
+  'jim-nightshade': 'meddon',
+  silkscreen: 'vt323',
+  'times-new-roman': 'playfair-display',
+  'comic-sans': 'typewriter',
+  'courier-new': 'typewriter',
+  verdana: 'cormorant',
+  tahoma: 'cormorant',
+  georgia: 'playfair-display',
+  arial: 'cormorant',
+  impact: 'abril-fatface'
+}
+
+export function getNearestLocalFontId(fontId: string): string {
+  if (LOCAL_FONT_FILE_BY_ID[fontId]) return fontId
+  const mapped = NEAREST_LOCAL_FONT_BY_ID[fontId]
+  if (mapped && LOCAL_FONT_FILE_BY_ID[mapped]) return mapped
+  return 'unifraktur'
+}

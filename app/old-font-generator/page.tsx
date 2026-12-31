@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import ProStudioLinkLine from '@/components/studio/ProStudioLinkLine'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { fontOptions, studioFontVariables } from '@/lib/fonts'
@@ -115,6 +116,8 @@ export default function OldFontGeneratorPage() {
       <UnicodeTextTool heading='Copy &amp; paste old timey text' defaultText='Old Timey Text'
         description='These styles are Unicode letters, so they paste into Instagram, TikTok, Discord and most apps.'
         styles={['script', 'fraktur', 'small-caps', 'monospace', 'bold-script', 'bold-fraktur']} />
+
+      <ProStudioLinkLine />
 
       <section className={`space-y-4 ${studioFontVariables}`}>
         <h2 className='text-2xl font-semibold text-ink'>Old fonts by era</h2>

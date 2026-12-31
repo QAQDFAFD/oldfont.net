@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { FREE_DAILY_CREDITS, type PlanTier } from '@/lib/billing'
+import { FREE_DAILY_CREDITS, normalizePlanTier, type PlanTier } from '@/lib/billing'
 import {
   checkSameOrigin,
   checkSignInRateLimit,
@@ -73,12 +73,8 @@ export async function POST(request: NextRequest) {
         .select('plan')
         .eq('id', authData.user.id)
         .maybeSingle()
-      if (
-        profile?.plan === 'starter' ||
-        profile?.plan === 'pro' ||
-        profile?.plan === 'studio'
-      ) {
-        plan = profile.plan
+      if (profile?.plan) {
+        plan = normalizePlanTier(profile.plan)
       }
     }
 

@@ -8,10 +8,11 @@ import { trackFontEvent } from '@/lib/analytics'
 import { fontOptions, studioFontVariables, type FontOption } from '@/lib/fonts'
 import { downloadLicenseCertificate } from '@/lib/license-certificate'
 import { clamp, escapeHtml, getExportTextColor, sanitizeHexColor } from '@/lib/sanitize'
-import { downloadSvgFile, generateVectorSvgString, triggerDownload } from '@/lib/studio-export'
+import { downloadSvgFile, triggerDownload } from '@/lib/studio-export'
 import {
+  getLocalOutlineFontUrl,
+  getNearestLocalFontId,
   INK_PRESETS,
-  LOCAL_FONT_FILE_BY_ID,
   SURFACE_PRESETS,
   type CurveMode,
   type FrameMode,
@@ -64,6 +65,12 @@ export default function FontGeneratorTool({
   const [copySuccess, setCopySuccess] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const [statusNote, setStatusNote] = useState<string | null>(null)
+  const [outlineRequirement, setOutlineRequirement] = useState<{
+    fontLabel: string
+    nearestId: string
+    nearestLabel: string
+  } | null>(null)
+  const customFontBuffersRef = useRef<Record<string, ArrayBuffer>>({})
   const previewRef = useRef<HTMLDivElement>(null)
 
   const availableFonts = useMemo(() => {
@@ -162,6 +169,7 @@ export default function FontGeneratorTool({
     try {
       const familyName = `CustomFont_${Date.now().toString(36)}`
       const buffer = await file.arrayBuffer()
+      customFontBuffersRef.current[familyName] = buffer.slice(0)
       const face = new FontFace(familyName, buffer)
       await face.load()
       document.fonts.add(face)
@@ -197,6 +205,32 @@ export default function FontGeneratorTool({
     }
   }, [selectedFont.fontFamily, safeFontSize, safeLineHeight, safeExportBackgroundColor, safeExportPadding, text])
 
+  const resolveFontDataForOutline = useCallback(async (): Promise<ArrayBuffer | null> => {
+    const customBuffer = customFontBuffersRef.current[selectedFont.id]
+    if (customBuffer) return customBuffer.slice(0)
+    const fontUrl = getLocalOutlineFontUrl(selectedFont.id)
+    if (!fontUrl) {
+      const nearestId = getNearestLocalFontId(selectedFont.id)
+      const nearestFont = fontOptions.find(f => f.id === nearestId)
+      setOutlineRequirement({
+        fontLabel: selectedFont.label,
+        nearestId,
+        nearestLabel: nearestFont?.label ?? nearestId
+      })
+      setStatusNote(
+        `True outlined vector export needs a local .ttf/.otf outline. "${selectedFont.label}" is a web-only font — switch to ${nearestFont?.label ?? nearestId} (or upload your own .ttf/.otf).`
+      )
+      return null
+    }
+    const response = await fetch(fontUrl)
+    if (!response.ok) {
+      setStatusNote(`Could not load the local outline file for ${selectedFont.label}. Please try again.`)
+      return null
+    }
+    setOutlineRequirement(null)
+    return await response.arrayBuffer()
+  }, [selectedFont.id, selectedFont.label])
+
   const exportToPng = useCallback(async () => {
     if (!previewRef.current) return
 
@@ -225,38 +259,63 @@ export default function FontGeneratorTool({
     }
   }, [resolvedInkColor, safeExportBackgroundColor, safeExportPadding, selectedFont.id])
 
+  const exportPreviewPng = useCallback(async () => {
+    setIsExporting(true)
+    try {
+      const fontData = await resolveFontDataForOutline()
+      if (!fontData) return
+      const { renderTransparentTypographyPng } = await import('@/lib/typography-png')
+      const rendered = await renderTransparentTypographyPng({
+        fontData,
+        text,
+        isPro: false,
+        inkColor: resolvedInkColor,
+        letterSpacing,
+        lineHeight: safeLineHeight,
+        curve
+      })
+      triggerDownload(rendered.dataUrl, `oldfont-preview-1200-${selectedFont.id}-${Date.now()}.png`)
+      setStatusNote(
+        `Exported ${rendered.width}x${rendered.height}px transparent preview PNG with a light watermark. Pro Export Pass unlocks watermark-free 4K (3840px).`
+      )
+      trackFontEvent('export_png_success', selectedFont.id, 'png')
+    } catch (error) {
+      console.error('Failed to export preview PNG:', error)
+      setStatusNote('Preview PNG export failed. Please try again with a local TTF/OTF font.')
+    } finally {
+      setIsExporting(false)
+    }
+  }, [curve, letterSpacing, resolvedInkColor, resolveFontDataForOutline, safeLineHeight, selectedFont.id, text])
+
   const exportTo4kPng = useCallback(async () => {
     if (!hasProExports) {
       openPaywall('export_4k')
       return
     }
-    if (!previewRef.current) return
-
     setIsExporting(true)
     try {
-      const { toPng } = await import('html-to-image')
-      await document.fonts.ready
-      const dataUrl = await toPng(previewRef.current, {
-        cacheBust: true,
-        backgroundColor: transparentBg ? undefined : safeExportBackgroundColor,
-        pixelRatio: 4,
-        style: {
-          color: resolvedInkColor,
-          padding: `${safeExportPadding}px`
-        }
+      const fontData = await resolveFontDataForOutline()
+      if (!fontData) return
+      const { renderTransparentTypographyPng } = await import('@/lib/typography-png')
+      const rendered = await renderTransparentTypographyPng({
+        fontData,
+        text,
+        isPro: true,
+        inkColor: resolvedInkColor,
+        letterSpacing,
+        lineHeight: safeLineHeight,
+        curve
       })
-
-      if (!dataUrl.startsWith('data:image/png')) throw new Error('No 4K PNG was generated')
-      triggerDownload(dataUrl, `oldfont-4k-${selectedFont.id}-${Date.now()}.png`)
+      triggerDownload(rendered.dataUrl, `oldfont-4k-300dpi-${selectedFont.id}-${Date.now()}.png`)
       trackFontEvent('export_4k_success', selectedFont.id, 'png_4k')
-      setStatusNote('Exported 4K Ultra-HD PNG.')
+      setStatusNote(`Exported 4K 300DPI transparent PNG (${rendered.width}x${rendered.height}px, watermark-free).`)
     } catch (error) {
       console.error('Failed to export 4K PNG:', error)
-      setStatusNote('4K export failed. Please try again.')
+      setStatusNote('4K export failed. Please try again with a local TTF/OTF font.')
     } finally {
       setIsExporting(false)
     }
-  }, [hasProExports, openPaywall, resolvedInkColor, safeExportBackgroundColor, safeExportPadding, selectedFont.id, transparentBg])
+  }, [curve, hasProExports, letterSpacing, openPaywall, resolvedInkColor, resolveFontDataForOutline, safeLineHeight, selectedFont.id, text])
 
   const exportToSvg = useCallback(async () => {
     if (!hasProExports) {
@@ -266,52 +325,54 @@ export default function FontGeneratorTool({
 
     setIsExporting(true)
     try {
-      const localFile = LOCAL_FONT_FILE_BY_ID[selectedFont.id]
-      const { svg, outlined } = await generateVectorSvgString({
+      const fontData = await resolveFontDataForOutline()
+      if (!fontData) return
+      const { generateOutlinedSvgFromFontData } = await import('@/lib/outlined-text')
+      const isStencilEffect = effect === 'tattoo-stencil'
+      const isOutlineOnly = effect === 'outline-only' || isStencilEffect
+      const result = await generateOutlinedSvgFromFontData(fontData, {
         text,
-        fontFamily: selectedFont.fontFamily,
-        fontUrl: localFile ? `/fonts/${localFile}` : undefined,
         fontSize: safeFontSize,
         letterSpacing,
         lineHeight: safeLineHeight,
-        inkColor: resolvedInkColor,
-        gradientStops: activeInkPreset?.gradientStops,
-        backgroundColor: safeExportBackgroundColor,
-        transparent: transparentBg,
-        padding: safeExportPadding,
         curve,
-        frame,
-        effect,
-        mirror
+        padding: safeExportPadding,
+        inkColor: isStencilEffect ? '#000000' : resolvedInkColor,
+        outlineOnly: isOutlineOnly,
+        fill: isStencilEffect ? '#ffffff' : undefined,
+        strokeColor: isStencilEffect ? '#000000' : isOutlineOnly ? resolvedInkColor : 'none',
+        strokeWidth: isStencilEffect ? 2.2 : isOutlineOnly ? 1.5 : 0,
+        background: isStencilEffect ? '#ffffff' : transparentBg ? null : safeExportBackgroundColor,
+        mirror,
+        title: `${text.trim().slice(0, 48) || 'OldFont'} — outlined vector`
       })
-      downloadSvgFile(svg, `oldfont-vector-${selectedFont.id}-${Date.now()}.svg`)
+      downloadSvgFile(
+        result.svg,
+        `oldfont-outlined-vector-${selectedFont.id}-${Date.now()}.svg`
+      )
       trackFontEvent('export_svg_success', selectedFont.id, 'svg')
       setStatusNote(
-        outlined
-          ? 'Exported outlined Vector SVG (font-independent paths for Cricut & Illustrator).'
-          : 'Exported Vector SVG artwork.'
+        `Exported true outlined Vector SVG (${result.glyphCount} glyph <path> outlines, zero <text>, Cricut / Illustrator ready).`
       )
     } catch (error) {
       console.error('Failed to export SVG:', error)
-      setStatusNote('SVG export failed. Please try again.')
+      setStatusNote('Outlined SVG export failed. Please try a local .ttf/.otf font.')
     } finally {
       setIsExporting(false)
     }
   }, [
-    activeInkPreset?.gradientStops,
     curve,
     effect,
-    frame,
     hasProExports,
     letterSpacing,
     mirror,
     openPaywall,
+    resolveFontDataForOutline,
     resolvedInkColor,
     safeExportBackgroundColor,
     safeExportPadding,
     safeFontSize,
     safeLineHeight,
-    selectedFont.fontFamily,
     selectedFont.id,
     text,
     transparentBg
@@ -325,31 +386,29 @@ export default function FontGeneratorTool({
 
     setIsExporting(true)
     try {
-      const localFile = LOCAL_FONT_FILE_BY_ID[selectedFont.id]
-      const { svg } = await generateVectorSvgString({
+      const fontData = await resolveFontDataForOutline()
+      if (!fontData) return
+      const { generateThermalStencilFromFontData } = await import('@/lib/thermal-stencil')
+      const result = await generateThermalStencilFromFontData(fontData, {
         text,
-        fontFamily: selectedFont.fontFamily,
-        fontUrl: localFile ? `/fonts/${localFile}` : undefined,
-        fontSize: safeFontSize,
+        widthInches: 4,
+        mode: 'outline',
+        mirror,
         letterSpacing,
         lineHeight: safeLineHeight,
-        inkColor: '#000000',
-        strokeColor: '#000000',
-        strokeWidth: 2,
-        backgroundColor: '#ffffff',
-        transparent: false,
-        padding: safeExportPadding,
-        curve,
-        frame: 'none',
-        effect: 'tattoo-stencil',
-        mirror
+        curve
       })
-      downloadSvgFile(svg, `oldfont-tattoo-stencil-${selectedFont.id}.svg`)
+      downloadSvgFile(
+        result.svg,
+        `oldfont-thermal-stencil-${selectedFont.id}-${result.widthInches}in.svg`
+      )
       trackFontEvent('export_stencil_success', selectedFont.id, 'stencil')
-      setStatusNote('Downloaded high-contrast Tattoo Stencil SVG.')
+      setStatusNote(
+        `Downloaded ${result.widthInches}" 300DPI thermal stencil SVG (${result.widthPx}px wide, ${result.mirror ? 'mirrored for thermal paper' : 'unmirrored'}, vector ruler included).`
+      )
     } catch (error) {
       console.error('Failed to export tattoo stencil:', error)
-      setStatusNote('Stencil export failed. Please try again.')
+      setStatusNote('Stencil export failed. Please try a local .ttf/.otf font.')
     } finally {
       setIsExporting(false)
     }
@@ -359,10 +418,8 @@ export default function FontGeneratorTool({
     letterSpacing,
     mirror,
     openPaywall,
-    safeExportPadding,
-    safeFontSize,
+    resolveFontDataForOutline,
     safeLineHeight,
-    selectedFont.fontFamily,
     selectedFont.id,
     text
   ])
@@ -460,6 +517,7 @@ export default function FontGeneratorTool({
         pageDescription={pageDescription}
         onCopyHtml={copyHtml}
         onExportPng={exportToPng}
+        onExportPreviewPng={exportPreviewPng}
         onExport4kPng={exportTo4kPng}
         onExportSvg={exportToSvg}
         onExportStencil={exportToStencil}
@@ -490,6 +548,33 @@ export default function FontGeneratorTool({
         effect={effect}
         mirror={mirror}
       />
+      {outlineRequirement && (
+        <div
+          role='status'
+          className='rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 lg:col-span-2'
+        >
+          <p className='font-semibold'>
+            True outlined vector export needs a local .ttf/.otf font outline
+          </p>
+          <p className='mt-1 leading-relaxed'>
+            &ldquo;{outlineRequirement.fontLabel}&rdquo; is a web-only Google/system font, so its
+            glyph outlines cannot be read for true &lt;path&gt; conversion (we never export fake
+            &lt;text&gt; as outlined vector). Switch to the nearest local outline-able font, or upload
+            your own .ttf/.otf.
+          </p>
+          <button
+            type='button'
+            onClick={() => {
+              setFontId(outlineRequirement.nearestId)
+              setOutlineRequirement(null)
+              setStatusNote(`Switched to local outline-able font: ${outlineRequirement.nearestLabel}.`)
+            }}
+            className='mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2b2926] dark:bg-[#f3f0ea] dark:text-[#151412]'
+          >
+            Switch to {outlineRequirement.nearestLabel} (local outline-able) →
+          </button>
+        </div>
+      )}
     </section>
   )
 }

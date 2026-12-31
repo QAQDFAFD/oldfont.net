@@ -76,7 +76,7 @@ export default function SiteHeader() {
                 className={`absolute left-0 top-full z-40 w-64 pt-1 transition-opacity duration-150 ${
                   generatorsOpen
                     ? 'pointer-events-auto visible opacity-100'
-                    : 'pointer-events-none invisible opacity-0 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100'
+                    : 'pointer-events-none invisible group-hover:pointer-events-auto group-hover:visible group-focus-within:pointer-events-auto group-focus-within:visible'
                 }`}
               >
                 <div className='rounded-xl border border-line-strong bg-white p-2 shadow-xl dark:border-line-dark dark:bg-paper-dark'>
@@ -139,11 +139,11 @@ export default function SiteHeader() {
               <button
                 type='button'
                 onClick={() =>
-                  openAuthModal('Sign in free with your email to unlock 5 daily DeepSeek AI credits.')
+                  openAuthModal('Sign in free with your email to unlock 2 free daily AI preview renders.')
                 }
                 className='hidden items-center gap-1.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-ink sm:inline-flex dark:border-line-dark dark:bg-paper-dark dark:text-ink-dark'
-                title='5 free daily AI credits with free email sign-in'
-                aria-label={`${user.credits} free daily AI credits — sign in`}
+                title='2 free daily AI preview renders with free email sign-in'
+                aria-label={`${user.credits} free daily AI preview renders — sign in`}
               >
                 <Sparkles className='h-3.5 w-3.5 text-brass' />
                 <span>{user.credits}</span>
@@ -164,7 +164,7 @@ export default function SiteHeader() {
                 onClick={() => openPaywall('general')}
                 title={
                   PAYMENTS_TEMPORARILY_PAUSED
-                    ? 'Paid plans launching soon — enjoy 5 free AI generations daily'
+                    ? 'Pro Export Pass launching soon ($4.99 one-time) — enjoy 2 free AI preview renders daily'
                     : undefined
                 }
                 className='hidden items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] shadow-sm transition hover:bg-[#2b2926] sm:inline-flex dark:bg-[#f3f0ea] dark:text-[#151412] dark:hover:bg-white'
@@ -266,11 +266,11 @@ export default function SiteHeader() {
                   type='button'
                   onClick={() => {
                     setMobileMenuOpen(false)
-                    openAuthModal('Sign in free with your email to unlock 5 daily DeepSeek AI credits.')
+                    openAuthModal('Sign in free with your email to unlock 2 free daily AI preview renders.')
                   }}
                   className='rounded-lg bg-parchment px-3 py-2 text-left text-sm font-semibold text-ink dark:bg-gray-800 dark:text-gray-200'
                 >
-                  Sign in ({user.credits} Free AI Credits)
+                  Sign in ({user.credits} Free AI Previews)
                 </button>
               )}
             </div>

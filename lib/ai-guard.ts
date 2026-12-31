@@ -3,7 +3,9 @@ import type { NextRequest, NextResponse } from 'next/server'
 import {
   AI_CREDIT_COSTS,
   FREE_DAILY_CREDITS,
+  normalizePlanTier,
   PAYMENTS_TEMPORARILY_PAUSED,
+  PRO_EXPORT_PASS_CREDITS,
   type PlanTier
 } from '@/lib/billing'
 
@@ -89,6 +91,8 @@ function getDerivedHmacKey(): Buffer {
     process.env.SESSION_SECRET?.trim() ||
     process.env.AI_GUARD_SECRET?.trim() ||
     process.env.DEEPSEEK_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    process.env.GEMINI_KEY?.trim() ||
     process.env.WAFFO_PRIVATE_KEY?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     'oldfont-local-dev-ephemeral-secret'
@@ -108,24 +112,12 @@ function hashEmail(email: string): string {
 }
 
 function normalizePlan(plan: unknown): PlanTier {
-  if (plan === 'starter' || plan === 'pro' || plan === 'studio') {
-    return plan
-  }
-  return 'free'
+  return normalizePlanTier(plan)
 }
 
 export function getDailyLimitForPlan(plan: PlanTier): number {
-  switch (plan) {
-    case 'studio':
-      return 500
-    case 'pro':
-      return 150
-    case 'starter':
-      return 50
-    case 'free':
-    default:
-      return FREE_DAILY_CREDITS
-  }
+  if (plan === 'pro') return PRO_EXPORT_PASS_CREDITS
+  return FREE_DAILY_CREDITS
 }
 
 function signToken(payload: unknown): string {
@@ -331,7 +323,11 @@ export type AiGuardFailure = {
   dailyLimit?: number
 }
 
-export function enforceAiGuard(request: Request, feature: AiFeatureKey): AiGuardSuccess | AiGuardFailure {
+export function enforceAiGuard(
+  request: Request,
+  feature: AiFeatureKey,
+  costOverridePerCreditUnit?: number
+): AiGuardSuccess | AiGuardFailure {
   if (!checkSameOrigin(request)) {
     return {
       ok: false,
@@ -347,7 +343,7 @@ export function enforceAiGuard(request: Request, feature: AiFeatureKey): AiGuard
       ok: false,
       status: 401,
       code: 'AUTH_REQUIRED',
-      error: 'Please sign in with your email to use your 5 free daily AI credits.'
+      error: 'Please sign in with your email to use your 2 free daily AI preview renders.'
     }
   }
 
@@ -392,15 +388,18 @@ export function enforceAiGuard(request: Request, feature: AiFeatureKey): AiGuard
 
   // Three-layer daily quota check (IP + Email + Signed Quota Cookie)
   const status = getQuotaStatusForRequest(request, session)
-  const cost = AI_CREDIT_COSTS[feature]
+  const cost =
+    typeof costOverridePerCreditUnit === 'number' && costOverridePerCreditUnit > 0
+      ? Math.ceil(costOverridePerCreditUnit)
+      : AI_CREDIT_COSTS[feature]
   if (status.usedToday + cost > status.dailyLimit) {
     return {
       ok: false,
       status: 429,
       code: 'QUOTA_EXCEEDED',
       error: PAYMENTS_TEMPORARILY_PAUSED
-        ? `Daily limit of ${status.dailyLimit} free AI credits reached. Your ${status.dailyLimit} free daily credits reset tomorrow—paid subscriptions are launching soon.`
-        : `Daily limit of ${status.dailyLimit} free AI credits reached. Upgrade to Pro Studio for 300 monthly AI renders.`,
+        ? `Daily limit of ${status.dailyLimit} free AI preview renders reached. Your free daily previews reset tomorrow—the $4.99 Pro Export Pass (20 HD AI Render Credits) is launching soon.`
+        : `Daily limit reached. Upgrade to the $4.99 Pro Export Pass for 20 HD AI Render Credits that never expire.`,
       remainingToday: 0,
       dailyLimit: status.dailyLimit
     }

@@ -61,7 +61,8 @@ function buildFrameMarkup(
   if (frame === 'win95-window') {
     return `<rect x="6" y="6" width="${width - 12}" height="${height - 12}" fill="none" stroke="#ffffff" stroke-width="2" />
     <rect x="8" y="8" width="${width - 16}" height="24" fill="#000080" />
-    <text x="16" y="24" fill="#ffffff" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold">OldFont95.exe</text>`
+    <rect x="16" y="15" width="52" height="10" fill="#ffffff" />
+    <rect x="${width - 30}" y="14" width="12" height="12" fill="#c0c0c0" />`
   }
   return ''
 }
