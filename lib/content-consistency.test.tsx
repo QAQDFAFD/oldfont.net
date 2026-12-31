@@ -261,6 +261,27 @@ describe('zero-regression SEO guardrails (v2.0)', () => {
     expect(studio).toContain('Transparent Checkerboard')
   })
 
+  it('draws Step 1 glyph references from local TTF opentype.js outlines (B1 fix)', () => {
+    const client = read('lib/ai-image-client.ts')
+    expect(client).toContain("await import('@/lib/outlined-text')")
+    expect(client).toContain('draw(ctx)')
+    expect(client).toContain('font.getPath')
+    expect(client).toContain('document.fonts.load')
+    expect(client).toContain('fontData?: ArrayBuffer | Uint8Array | null')
+    expect(client).not.toMatch(/from ['"]opentype\.js['"]/)
+
+    const material = read('components/ai/MaterialLetteringStudio.tsx')
+    expect(material).toContain('fontUrl: selectedFontUrl')
+    expect(material).toContain("data-testid='glyph-reference-image'")
+    expect(material).toContain('data-reference-engine={referenceEngine')
+
+    const tattoo = read('components/ai/TattooLetteringStudio.tsx')
+    expect(tattoo).toContain('fontUrl: selectedFontUrl')
+    expect(tattoo).toContain("data-testid='tattoo-glyph-reference-image'")
+    expect(tattoo).toContain('data-reference-engine={glyphReferenceEngine')
+    expect(tattoo).toContain('document.fonts.load')
+  })
+
   it('structures the tattoo studio as a clear AI Skin Try-On + Thermal Stencil dual-core workbench', () => {
     const tattoo = read('components/ai/TattooLetteringStudio.tsx')
     expect(tattoo).toContain("id='ai-skin-tryon'")

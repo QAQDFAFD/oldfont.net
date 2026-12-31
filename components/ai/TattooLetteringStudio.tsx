@@ -10,7 +10,9 @@ import {
   compressImageToDataUrl,
   createTattooGlyphReferenceDataUrl,
   fetchImageUrlToCompressedDataUrl,
-  resolveFontFamilyForCanvas
+  inferCanvasFontWeight,
+  resolveFontFamilyForCanvas,
+  type GlyphReferenceEngine
 } from '@/lib/ai-image-client'
 import { inferAspectRatioFromDimensions } from '@/lib/ai-request'
 import { AI_CREDIT_COSTS, PRO_AI_4K_CREDIT_COST } from '@/lib/billing'
@@ -132,6 +134,7 @@ export default function TattooLetteringStudio() {
   const [aiResult, setAiResult] = useState<TryOnResult | null>(null)
   const [compareValue, setCompareValue] = useState(50)
   const [glyphReferenceUrl, setGlyphReferenceUrl] = useState<string | null>(null)
+  const [glyphReferenceEngine, setGlyphReferenceEngine] = useState<GlyphReferenceEngine | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -156,6 +159,8 @@ export default function TattooLetteringStudio() {
     () => PLACEMENTS.find(item => item.id === placementId) ?? PLACEMENTS[0],
     [placementId]
   )
+  const selectedFontUrl = getLocalOutlineFontUrl(selectedFont.id)
+  const selectedFontWeight = selectedFontUrl && /bold/i.test(selectedFontUrl) ? 700 : 400
   const romanConverted = useMemo(
     () => formatDateAsRomanNumerals(romanDateInput, 'mdy', ' · '),
     [romanDateInput]
@@ -201,6 +206,22 @@ export default function TattooLetteringStudio() {
 
     const computedFamily = resolveFontFamilyForCanvas(selectedFont.fontFamily, studioRef.current)
     const displayText = text.trim() || 'Memento Mori'
+    const previewWeight = inferCanvasFontWeight({
+      fontWeight: selectedFontWeight,
+      fontFamilyCss: `${selectedFont.fontFamily} ${computedFamily}`
+    })
+    if (typeof document !== 'undefined' && document.fonts) {
+      try {
+        await document.fonts.load(`${previewWeight} ${fontSize}px ${computedFamily}`, displayText)
+      } catch {
+        // Ignore preview font load warnings; canvas still draws with fallback stack.
+      }
+      try {
+        await document.fonts.ready
+      } catch {
+        // Ignore font readiness errors.
+      }
+    }
     const lines = displayText.split(/\r?\n/)
     const lineStep = fontSize * 1.15
 
@@ -212,7 +233,7 @@ export default function TattooLetteringStudio() {
     ctx.fillStyle = '#12171a'
     ctx.shadowColor = 'rgba(18, 23, 26, 0.22)'
     ctx.shadowBlur = 1.2
-    ctx.font = `400 ${fontSize}px ${computedFamily}`
+    ctx.font = `${previewWeight} ${fontSize}px ${computedFamily}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     const startY = -((lines.length - 1) * lineStep) / 2
@@ -229,6 +250,7 @@ export default function TattooLetteringStudio() {
     positionY,
     rotation,
     selectedFont.fontFamily,
+    selectedFontWeight,
     text
   ])
 
@@ -294,16 +316,20 @@ export default function TattooLetteringStudio() {
     if (!consumeCredits(creditCost, 'ai_tattoo_tryon')) return
 
     setIsGeneratingAi(true)
-    setStatusMessage('Building exact black-on-white glyph reference from the selected font...')
+    setStatusMessage('Building exact black-on-white glyph reference from local .ttf outlines via opentype.js...')
     setErrorMessage(null)
     try {
       const glyph = await createTattooGlyphReferenceDataUrl({
         text: cleanText,
         fontFamilyCss: selectedFont.fontFamily,
         maxChars: 40,
-        host: studioRef.current
+        host: studioRef.current,
+        fontId: selectedFont.id,
+        fontUrl: selectedFontUrl,
+        fontWeight: selectedFontWeight
       })
       setGlyphReferenceUrl(glyph.dataUrl)
+      setGlyphReferenceEngine(glyph.engine)
 
       setStatusMessage('Compressing target photo locally (≤1536px)...')
       const targetPhoto = await getTargetPhotoData()
@@ -968,13 +994,21 @@ export default function TattooLetteringStudio() {
           {glyphReferenceUrl && (
             <details className='rounded-lg border border-line bg-parchment/40 px-3 py-2 text-xs dark:border-line-dark dark:bg-[#1c1b18]'>
               <summary className='flex min-h-11 cursor-pointer items-center font-semibold text-ink dark:text-ink-dark'>
-                Exact black-on-white glyph reference sent to Gemini
+                Exact black-on-white glyph reference sent to Gemini (
+                {glyphReferenceEngine === 'opentype'
+                  ? 'opentype.js exact glyph outlines'
+                  : glyphReferenceEngine === 'canvas-fallback'
+                    ? 'canvas font fallback'
+                    : 'building'})
               </summary>
               <img
                 src={glyphReferenceUrl}
-                alt='Exact black-on-white tattoo glyph reference sent to Gemini'
-                width={320}
-                height={120}
+                alt={`Exact black-on-white tattoo glyph reference drawn from ${selectedFont.label}`}
+                width={1280}
+                height={480}
+                data-testid='tattoo-glyph-reference-image'
+                data-reference-engine={glyphReferenceEngine ?? 'unknown'}
+                data-reference-font={selectedFont.id}
                 className='mt-2 h-auto w-full max-w-xs rounded border border-line bg-white'
               />
             </details>

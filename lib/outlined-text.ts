@@ -6,6 +6,18 @@ export type OpentypeBoundingBox = { x1: number; y1: number; x2: number; y2: numb
 export type OpentypePath = {
   toPathData(decimalPlaces?: number): string
   getBoundingBox(): OpentypeBoundingBox
+  draw(ctx: CanvasRenderingContext2D): void
+  fill?: string | null
+  stroke?: string | null
+  strokeWidth?: number
+}
+
+export type OpentypeRenderOptions = {
+  kerning?: boolean
+  letterSpacing?: number
+  hinting?: boolean
+  drawSVG?: boolean
+  drawLayers?: boolean
 }
 
 export type OpentypeGlyph = {
@@ -19,6 +31,13 @@ export type OpentypeFont = {
   ascender: number
   descender: number
   charToGlyph(char: string): OpentypeGlyph
+  getPath?(
+    text: string,
+    x: number,
+    y: number,
+    fontSize: number,
+    options?: OpentypeRenderOptions
+  ): OpentypePath
 }
 
 type OpentypeModule = {

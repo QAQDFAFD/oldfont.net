@@ -1,4 +1,6 @@
 import { keySolidBackgroundToTransparent, type KeyBackgroundMode } from '@/lib/alpha-matte'
+import type { OpentypeFont } from '@/lib/outlined-text'
+import { getLocalOutlineFontUrl } from '@/lib/studio-presets'
 
 export const TATTOO_PHOTO_MAX_EDGE = 1536
 export const PREVIEW_WATERMARK_TEXT = 'OldFont.net Preview'
@@ -72,6 +74,8 @@ export function resolveFontFamilyForCanvas(fontFamilyCss: string, host?: HTMLEle
   return computed
 }
 
+export type GlyphReferenceEngine = 'opentype' | 'canvas-fallback'
+
 export type GlyphReferenceOptions = {
   text: string
   fontFamilyCss: string
@@ -80,40 +84,252 @@ export type GlyphReferenceOptions = {
   height?: number
   maxChars?: number
   host?: HTMLElement | null
+  /** One of the 24 local hosted font IDs; resolves to /fonts/<file>.ttf for opentype path drawing. */
+  fontId?: string
+  /** Explicit local TTF/OTF URL (e.g. /fonts/UnifrakturCook-Bold.ttf). */
+  fontUrl?: string | null
+  /** Uploaded local .ttf/.otf bytes; takes priority over fontUrl/fontId. */
+  fontData?: ArrayBuffer | Uint8Array | null
+  /** Correct weight used only by the canvas fillText fallback when no local TTF is available. */
+  fontWeight?: number
 }
 
-export async function createGlyphReferenceDataUrl(
-  options: GlyphReferenceOptions
-): Promise<{ dataUrl: string; width: number; height: number; text: string }> {
-  if (typeof document !== 'undefined' && document.fonts?.ready) {
-    await document.fonts.ready
+export type GlyphReferenceResult = {
+  dataUrl: string
+  width: number
+  height: number
+  text: string
+  engine: GlyphReferenceEngine
+  fontSource?: string
+}
+
+export type GlyphReferenceOpentypeDrawResult = {
+  engine: 'opentype'
+  fontSize: number
+  lineCount: number
+  glyphCount: number
+  bounds: {
+    width: number
+    height: number
+    minX: number
+    minY: number
+    maxX: number
+    maxY: number
   }
-  const cleanText = Array.from(options.text.trim() || 'OldFont')
-    .slice(0, options.maxChars ?? 32)
-    .join('')
-  const width = options.width ?? 1280
-  const height = options.height ?? 720
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context is unavailable.')
+}
 
-  const dark = options.mode === 'white-on-black'
-  ctx.fillStyle = dark ? '#000000' : '#FFFFFF'
-  ctx.fillRect(0, 0, width, height)
-  ctx.fillStyle = dark ? '#FFFFFF' : '#000000'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
+const fetchedGlyphFontCache = new Map<string, Promise<ArrayBuffer>>()
+const parsedGlyphFontCache = new Map<string, Promise<OpentypeFont>>()
 
+export function inferCanvasFontWeight(options: {
+  fontWeight?: number
+  fontFamilyCss?: string
+}): number {
+  if (typeof options.fontWeight === 'number' && Number.isFinite(options.fontWeight) && options.fontWeight >= 100) {
+    return Math.round(options.fontWeight)
+  }
+  const family = (options.fontFamilyCss || '').toLowerCase()
+  if (
+    family.includes('blackletter') ||
+    family.includes('unifrakturcook') ||
+    family.includes('old english') ||
+    family.includes('bold')
+  ) {
+    return 700
+  }
+  return 400
+}
+
+async function resolveGlyphReferenceFont(
+  options: GlyphReferenceOptions
+): Promise<{ font: OpentypeFont; source: string } | null> {
+  const { parseOutlinedFont } = await import('@/lib/outlined-text')
+
+  if (options.fontData) {
+    try {
+      return {
+        font: await parseOutlinedFont(options.fontData),
+        source: 'uploaded-local-font'
+      }
+    } catch {
+      return null
+    }
+  }
+
+  const fontUrl = options.fontUrl || (options.fontId ? getLocalOutlineFontUrl(options.fontId) : null)
+  if (!fontUrl) return null
+
+  let parsedPromise = parsedGlyphFontCache.get(fontUrl)
+  if (!parsedPromise) {
+    let bufferPromise = fetchedGlyphFontCache.get(fontUrl)
+    if (!bufferPromise) {
+      bufferPromise = fetch(fontUrl).then(async response => {
+        if (!response.ok) throw new Error(`Local outline font request failed (${response.status})`)
+        return await response.arrayBuffer()
+      })
+      fetchedGlyphFontCache.set(fontUrl, bufferPromise)
+    }
+    parsedPromise = bufferPromise.then(buffer => parseOutlinedFont(buffer))
+    parsedGlyphFontCache.set(fontUrl, parsedPromise)
+  }
+
+  try {
+    return { font: await parsedPromise, source: fontUrl }
+  } catch {
+    parsedGlyphFontCache.delete(fontUrl)
+    fetchedGlyphFontCache.delete(fontUrl)
+    return null
+  }
+}
+
+/**
+ * Draws the Step 1 high-contrast glyph reference directly from opentype.js outlines
+ * via font.getPath(...).draw(ctx) — pixel-identical glyph geometry to the outlined SVG export,
+ * with zero @font-face lazy-load or 400/700 weight fallback risk.
+ */
+export function drawOpentypeGlyphReference(
+  ctx: CanvasRenderingContext2D,
+  font: OpentypeFont,
+  text: string,
+  width: number,
+  height: number,
+  fillColor: string
+): GlyphReferenceOpentypeDrawResult {
+  const getPath = font.getPath?.bind(font)
+  if (!getPath) throw new Error('This font cannot be drawn via opentype.js getPath.')
+
+  const sourceText = text.trim() ? text : 'OldFont'
+  const lines = sourceText.replace(/\r/g, '').split('\n')
+  const renderOptions = {
+    kerning: false,
+    letterSpacing: 0,
+    hinting: false,
+    drawSVG: false,
+    drawLayers: false
+  }
+  const lineHeightMultiplier = 1.15
+  const baseFontSize = 100
+
+  const measureAt = (fontSize: number) => {
+    const entries = lines.map((line, index) => {
+      const path = getPath(line, 0, 0, fontSize, renderOptions)
+      const box = path.getBoundingBox()
+      const shift = index * fontSize * lineHeightMultiplier
+      return { line, box, shift }
+    })
+    let minX = Number.POSITIVE_INFINITY
+    let minY = Number.POSITIVE_INFINITY
+    let maxX = Number.NEGATIVE_INFINITY
+    let maxY = Number.NEGATIVE_INFINITY
+    for (const entry of entries) {
+      minX = Math.min(minX, entry.box.x1)
+      maxX = Math.max(maxX, entry.box.x2)
+      minY = Math.min(minY, entry.box.y1 + entry.shift)
+      maxY = Math.max(maxY, entry.box.y2 + entry.shift)
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+      minX = 0
+      minY = 0
+      maxX = fontSize
+      maxY = fontSize
+    }
+    return {
+      entries,
+      bounds: {
+        minX,
+        minY,
+        maxX,
+        maxY,
+        width: Math.max(1, maxX - minX),
+        height: Math.max(1, maxY - minY)
+      }
+    }
+  }
+
+  const baseMetrics = measureAt(baseFontSize)
+  const maxWidth = width * 0.84
+  const maxHeight = height * 0.72
+  const scale = Math.min(maxWidth / baseMetrics.bounds.width, maxHeight / baseMetrics.bounds.height)
+  const fontSize = Math.max(10, baseFontSize * scale)
+  const finalMetrics = measureAt(fontSize)
+  const topY = (height - finalMetrics.bounds.height) / 2
+  const baselineDelta = topY - finalMetrics.bounds.minY
+
+  let glyphCount = 0
+  for (const entry of finalMetrics.entries) {
+    const lineWidth = Math.max(0, entry.box.x2 - entry.box.x1)
+    const xOffset = (width - lineWidth) / 2 - entry.box.x1
+    const path = getPath(
+      entry.line,
+      xOffset,
+      entry.shift + baselineDelta,
+      fontSize,
+      renderOptions
+    )
+    path.fill = fillColor
+    path.draw(ctx)
+    glyphCount += Array.from(entry.line).filter(char => char.trim().length > 0).length
+  }
+
+  return {
+    engine: 'opentype',
+    fontSize,
+    lineCount: lines.length,
+    glyphCount,
+    bounds: {
+      width: finalMetrics.bounds.width,
+      height: finalMetrics.bounds.height,
+      minX: finalMetrics.bounds.minX,
+      minY: finalMetrics.bounds.minY + baselineDelta,
+      maxX: finalMetrics.bounds.maxX,
+      maxY: finalMetrics.bounds.maxY + baselineDelta
+    }
+  }
+}
+
+async function drawCanvasFallbackGlyphReference(
+  ctx: CanvasRenderingContext2D,
+  options: GlyphReferenceOptions,
+  cleanText: string,
+  width: number,
+  height: number,
+  fillColor: string
+): Promise<void> {
   const computedFamily = resolveFontFamilyForCanvas(options.fontFamilyCss, options.host)
+  const fontWeight = inferCanvasFontWeight({
+    fontWeight: options.fontWeight,
+    fontFamilyCss: `${options.fontFamilyCss} ${computedFamily}`
+  })
   const lines = cleanText.split(/\r?\n/)
+  let fontSize = Math.round(height * 0.42)
   const maxWidth = width * 0.84
   const maxLineHeightTotal = height * 0.72
-  let fontSize = Math.round(height * 0.42)
   const setFont = (size: number) => {
-    ctx.font = `400 ${size}px ${computedFamily}`
+    ctx.font = `${fontWeight} ${size}px ${computedFamily}`
   }
+
+  // Explicitly trigger @font-face loading at the exact weight + glyph text before measuring/drawing.
+  if (typeof document !== 'undefined' && document.fonts) {
+    const loadTargets = Array.from(new Set([fontSize, 48, 24]))
+    try {
+      await Promise.all(
+        loadTargets.map(size =>
+          document.fonts.load(`${fontWeight} ${size}px ${computedFamily}`, cleanText)
+        )
+      )
+    } catch {
+      // Continue with the fallback stack if the FontFaceSet API rejects.
+    }
+    try {
+      await document.fonts.ready
+    } catch {
+      // Ignore font readiness errors.
+    }
+  }
+
+  ctx.fillStyle = fillColor
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
   setFont(fontSize)
   let widest = Math.max(...lines.map(line => ctx.measureText(line).width), 1)
   while (widest > maxWidth && fontSize > 24) {
@@ -130,8 +346,55 @@ export async function createGlyphReferenceDataUrl(
   lines.forEach((line, index) => {
     ctx.fillText(line, width / 2, startY + index * lineStep)
   })
+}
 
-  return { dataUrl: canvas.toDataURL('image/png'), width, height, text: cleanText }
+export async function createGlyphReferenceDataUrl(
+  options: GlyphReferenceOptions
+): Promise<GlyphReferenceResult> {
+  const cleanText = Array.from(options.text.trim() || 'OldFont')
+    .slice(0, options.maxChars ?? 32)
+    .join('')
+  const width = options.width ?? 1280
+  const height = options.height ?? 720
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas 2D context is unavailable.')
+
+  const dark = options.mode === 'white-on-black'
+  const fillColor = dark ? '#FFFFFF' : '#000000'
+  ctx.fillStyle = dark ? '#000000' : '#FFFFFF'
+  ctx.fillRect(0, 0, width, height)
+
+  let engine: GlyphReferenceEngine = 'canvas-fallback'
+  let fontSource: string | undefined
+  const resolvedFont = await resolveGlyphReferenceFont(options)
+  if (resolvedFont) {
+    try {
+      drawOpentypeGlyphReference(ctx, resolvedFont.font, cleanText, width, height, fillColor)
+      engine = 'opentype'
+      fontSource = resolvedFont.source
+    } catch (error) {
+      console.warn(
+        'Opentype glyph reference drawing failed; falling back to explicitly loaded canvas font:',
+        error instanceof Error ? error.message : 'unknown error'
+      )
+    }
+  }
+
+  if (engine !== 'opentype') {
+    await drawCanvasFallbackGlyphReference(ctx, options, cleanText, width, height, fillColor)
+  }
+
+  return {
+    dataUrl: canvas.toDataURL('image/png'),
+    width,
+    height,
+    text: cleanText,
+    engine,
+    fontSource
+  }
 }
 
 export async function createTattooGlyphReferenceDataUrl(options: {
@@ -139,7 +402,11 @@ export async function createTattooGlyphReferenceDataUrl(options: {
   fontFamilyCss: string
   maxChars?: number
   host?: HTMLElement | null
-}): Promise<{ dataUrl: string; width: number; height: number; text: string }> {
+  fontId?: string
+  fontUrl?: string | null
+  fontData?: ArrayBuffer | Uint8Array | null
+  fontWeight?: number
+}): Promise<GlyphReferenceResult> {
   return createGlyphReferenceDataUrl({
     text: options.text,
     fontFamilyCss: options.fontFamilyCss,
@@ -147,7 +414,11 @@ export async function createTattooGlyphReferenceDataUrl(options: {
     width: 1280,
     height: 480,
     maxChars: options.maxChars ?? 40,
-    host: options.host
+    host: options.host,
+    fontId: options.fontId,
+    fontUrl: options.fontUrl,
+    fontData: options.fontData,
+    fontWeight: options.fontWeight
   })
 }
 

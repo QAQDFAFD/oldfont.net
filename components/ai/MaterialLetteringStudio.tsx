@@ -7,7 +7,8 @@ import { trackFontEvent } from '@/lib/analytics'
 import {
   applyPreviewWatermark,
   createGlyphReferenceDataUrl,
-  processGeneratedImageToTransparent
+  processGeneratedImageToTransparent,
+  type GlyphReferenceEngine
 } from '@/lib/ai-image-client'
 import { AI_CREDIT_COSTS, PRO_AI_4K_CREDIT_COST } from '@/lib/billing'
 import { fontOptions, studioFontVariables } from '@/lib/fonts'
@@ -81,6 +82,7 @@ export default function MaterialLetteringStudio({
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [referenceDataUrl, setReferenceDataUrl] = useState<string | null>(null)
+  const [referenceEngine, setReferenceEngine] = useState<GlyphReferenceEngine | null>(null)
   const [result, setResult] = useState<MaterialRenderResult | null>(null)
   const studioRef = useRef<HTMLElement>(null)
 
@@ -93,6 +95,8 @@ export default function MaterialLetteringStudio({
     [presetId]
   )
   const charCount = Array.from(text).length
+  const selectedFontUrl = getLocalOutlineFontUrl(selectedFont.id)
+  const selectedFontWeight = selectedFontUrl && /bold/i.test(selectedFontUrl) ? 700 : 400
   const requestedSize: RenderSize = hasProExports ? renderSize : '1K'
   const creditCost =
     hasProExports && requestedSize === '4K'
@@ -121,16 +125,22 @@ export default function MaterialLetteringStudio({
 
     setIsGenerating(true)
     setErrorMessage(null)
-    setStatusMessage('Step 1/3 — drawing the deterministic high-contrast glyph reference canvas...')
+    setStatusMessage(
+      'Step 1/3 — drawing the deterministic glyph reference from local .ttf outlines via opentype.js...'
+    )
     try {
       const reference = await createGlyphReferenceDataUrl({
         text: cleanText,
         fontFamilyCss: selectedFont.fontFamily,
         mode: preset.referenceMode,
         maxChars: MATERIAL_LETTERING_MAX_CHARS,
-        host: studioRef.current
+        host: studioRef.current,
+        fontId: selectedFont.id,
+        fontUrl: selectedFontUrl,
+        fontWeight: selectedFontWeight
       })
       setReferenceDataUrl(reference.dataUrl)
+      setReferenceEngine(reference.engine)
 
       setStatusMessage(
         `Step 2/3 — Gemini is applying "${preset.label}" while locking every glyph, letter, and proportion...`
@@ -654,13 +664,21 @@ export default function MaterialLetteringStudio({
           {referenceDataUrl && (
             <details className='rounded-lg border border-line bg-parchment/40 px-3 py-2 text-xs dark:border-line-dark dark:bg-[#1c1b18]'>
               <summary className='flex min-h-11 cursor-pointer items-center font-semibold text-ink dark:text-ink-dark'>
-                Step 1 deterministic glyph reference ({preset.referenceMode.replace('-', ' ')})
+                Step 1 deterministic glyph reference ({preset.referenceMode.replace('-', ' ')} ·{' '}
+                {referenceEngine === 'opentype'
+                  ? 'opentype.js exact glyph outlines'
+                  : referenceEngine === 'canvas-fallback'
+                    ? 'canvas font fallback'
+                    : 'building'})
               </summary>
               <img
                 src={referenceDataUrl}
-                alt='High-contrast deterministic glyph reference canvas'
-                width={320}
-                height={180}
+                alt={`High-contrast deterministic glyph reference for ${text.trim() || 'OldFont'} drawn from ${selectedFont.label}`}
+                width={1280}
+                height={720}
+                data-testid='glyph-reference-image'
+                data-reference-engine={referenceEngine ?? 'unknown'}
+                data-reference-font={selectedFont.id}
                 className='mt-2 h-auto w-full max-w-xs rounded border border-line'
               />
             </details>
