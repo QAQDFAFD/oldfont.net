@@ -151,77 +151,14 @@ export default function PricingPage() {
           Free Forever, or a $4.99 One-Time Pro Export Pass.
         </h1>
         <p className='text-base text-gray-700 sm:text-lg'>
-          Copy 18 Unicode styles, preview 50+ vintage fonts, export standard 2x PNGs, download 24 local .ttf files,
-          and try 2 free AI preview renders per day with free email sign-in. When checkout opens, the Pro Export Pass
-          is $4.99 one-time with zero auto-renewal—20 HD AI Render Credits plus 30 days of unlimited outlined SVG, 4K
-          transparent PNG, and 300DPI mirrored thermal tattoo stencil exports.
+          Free forever ($0, no account): 18 Unicode copy styles, 50+ font previews, standard 2x PNGs, 24 local .ttf
+          downloads, and 2 free AI preview renders per day with free email sign-in. When checkout opens: the $4.99
+          one-time Pro Export Pass with zero auto-renewal — 20 HD AI Render Credits plus 30 days of unlimited outlined
+          SVG, 4K transparent PNG, and 300DPI mirrored thermal tattoo stencil exports.
         </p>
       </header>
 
       <PricingSection />
-
-      {/* Comparison Matrix */}
-      <section className='space-y-4'>
-        <h2 className='text-center text-2xl font-semibold text-ink'>Free Forever vs. Pro Export Pass ($4.99 One-Time)</h2>
-        <div className='overflow-x-auto rounded-2xl border border-brass/30 bg-white'>
-          <table className='w-full text-left text-sm text-gray-700'>
-            <thead className='bg-parchment/70 text-xs uppercase text-ink'>
-              <tr>
-                <th className='px-4 py-3'>Capability</th>
-                <th className='px-4 py-3'>Free ($0 Forever)</th>
-                <th className='px-4 py-3'>Pro Export Pass ($4.99 One-Time)</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-brass/20'>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>18 Unicode Copy Styles &amp; 50+ Font Previews</td>
-                <td className='px-4 py-3'>Unlimited, no account required</td>
-                <td className='px-4 py-3'>Unlimited</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Standard 2x PNG Exports</td>
-                <td className='px-4 py-3'>Free (lightweight preview resolution)</td>
-                <td className='px-4 py-3'>Included</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>24 Local .ttf Font Downloads</td>
-                <td className='px-4 py-3'>Free (23 SIL OFL / Apache 2.0, 1 personal-use)</td>
-                <td className='px-4 py-3'>Included</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>AI Material Lettering &amp; AI Tattoo Skin Try-On (Gemini)</td>
-                <td className='px-4 py-3'>2 free preview renders / day · 1K watermarked (email sign-in)</td>
-                <td className='px-4 py-3'>20 HD AI Render Credits, never expire · 1 credit = 2K transparent/high-res · 2 credits = 4K print-ready</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>True Outlined Vector SVG (opentype.js)</td>
-                <td className='px-4 py-3'>—</td>
-                <td className='px-4 py-3'>Unlimited for 30 days, font-independent &lt;path&gt; outlines</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>4K 300DPI Transparent PNG</td>
-                <td className='px-4 py-3'>—</td>
-                <td className='px-4 py-3'>Unlimited for 30 days, 3840px wide watermark-free</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>300DPI Mirrored Thermal Tattoo Stencil (PDF &amp; SVG)</td>
-                <td className='px-4 py-3'>—</td>
-                <td className='px-4 py-3'>Unlimited for 30 days · outline or solid · 3&quot;/4&quot;/5&quot;/6&quot; with ruler</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Commercial &amp; POD Usage Rights</td>
-                <td className='px-4 py-3'>23 OFL/Apache .ttf files only (Old Englishish Regular personal-use)</td>
-                <td className='px-4 py-3'>Rendered lettering + SIL OFL/Apache outlines (Old Englishish Regular exception)</td>
-              </tr>
-              <tr>
-                <td className='px-4 py-3 font-medium text-ink'>Price &amp; Renewal</td>
-                <td className='px-4 py-3'>$0 forever</td>
-                <td className='px-4 py-3'>$4.99 one-time · zero recurring subscription · zero auto-renewal</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section className='space-y-4'>
         <h2 className='text-center text-2xl font-semibold text-ink'>Frequently Asked Questions</h2>

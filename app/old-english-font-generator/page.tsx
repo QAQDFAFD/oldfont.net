@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
-import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
+import StudioUpgradeStrip from '@/components/studio/StudioUpgradeStrip'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -65,10 +65,10 @@ export default function OldEnglishFontGeneratorPage() {
         description='Type once to copy regular Fraktur, bold Old English, or ornate gothic cross lettering.'
         styles={['fraktur', 'bold-fraktur', 'gothic-cross', 'medieval-crest', 'script', 'bold-script']}
       />
+      <StudioUpgradeStrip />
       <section id='image-maker' className='scroll-mt-6 space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Blackletter font image &amp; SVG studio</h2>
-        <p className='text-gray-700'>Preview your words in traditional UnifrakturCook, UnifrakturMaguntia, and classic blackletter faces, then export a free PNG. Looking for dark streetwear crests or tattoo skin previews? Try our dedicated <Link href='/gothic-font-generator' className='underline'>Gothic Font Generator</Link> or <Link href='/tattoo-font-generator' className='underline'>Tattoo Font Generator</Link>.</p>
-        <FinishedWorkGallery showStudioLink={false} />
+        <p className='text-gray-700'>Preview UnifrakturCook, UnifrakturMaguntia, Texturina, and Pirata One, then export a free PNG or outlined SVG. Need a dark crest? Open the <Link href='/gothic-font-generator' className='underline'>Gothic Font Generator</Link>.</p>
         <FontGeneratorTool pageTitle='Create blackletter lettering' pageDescription='Choose a blackletter font, adjust curve & ink, then export PNG or SVG.'
           primaryKeyword='old english font generator' defaultFontId='unifraktur' showTattooControls
           allowedFontIds={['unifraktur', 'unifraktur-maguntia', 'texturina', 'grenze-gotisch', 'astloch', 'bokor', 'germania-one', 'medieval', 'pirata']} />

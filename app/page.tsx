@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import HeroLiveReel from '@/components/home/HeroLiveReel'
+import HomeDualPathCards from '@/components/home/HomeDualPathCards'
 import IntentQuickBar from '@/components/home/IntentQuickBar'
 import KineticTypographyBackdrop from '@/components/home/KineticTypographyBackdrop'
 import HomeFontTools from '@/components/tools/HomeFontTools'
@@ -258,6 +259,9 @@ export default function HomePage() {
 
           {/* Instant tool right below split hero (immediately below headline/IntentQuickBar on mobile) */}
           <HomeFontTools />
+
+          {/* Clear Free vs Pro visual split directly below the free tool area */}
+          <HomeDualPathCards />
         </div>
 
         {/* Features Grid */}

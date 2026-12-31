@@ -12,6 +12,7 @@ vi.mock('next/navigation', () => ({
 const read = (relative: string) => fs.readFileSync(path.join(process.cwd(), relative), 'utf8')
 
 const pricingSource = read('app/pricing/page.tsx')
+const pricingSectionSource = read('components/billing/PricingSection.tsx')
 const termsSource = read('app/terms/page.tsx')
 const aiSource = read('app/ai-font-generator/page.tsx')
 const aboutSource = read('app/about/page.tsx')
@@ -47,7 +48,7 @@ describe('v2.0 two-tier pricing & zero false AI TTF/OTF promise', () => {
   it('aligns pricing with Free ($0 forever) and the $4.99 one-time Pro Export Pass', () => {
     for (const token of [
       'Free',
-      '$0 forever',
+      'Free Forever',
       'Pro Export Pass',
       '$4.99',
       'zero auto-renewal',
@@ -68,6 +69,10 @@ describe('v2.0 two-tier pricing & zero false AI TTF/OTF promise', () => {
     }
     expect(pricingSource).toContain('faqSchema')
     expect(pricingSource).toContain('SoftwareApplication')
+    expect(pricingSectionSource).toContain('PRICING_PLANS')
+    expect(billingSource).toContain("id: 'pro'")
+    expect(pricingSectionSource).toContain('One-Time · Zero Auto-Renewal')
+    expect(pricingSectionSource).toContain('md:grid-cols-2')
     expect(pricingSource).not.toContain('aggregateRating')
   })
 
@@ -194,18 +199,77 @@ describe('zero-regression SEO guardrails (v2.0)', () => {
     expect(line).toContain("href='/ai-font-generator'")
   })
 
-  it('adds lazy gallery strips with explicit dimensions on the four high-CPC studio pages', () => {
-    for (const file of [
-      'app/old-english-font-generator/page.tsx',
-      'app/gothic-font-generator/page.tsx',
-      'app/ai-font-generator/page.tsx',
-      'app/tattoo-font-generator/page.tsx'
-    ]) {
+  it('adds lazy finished-work galleries / 3-card upgrade strips with explicit dimensions on high-CPC pages', () => {
+    for (const file of ['app/ai-font-generator/page.tsx', 'app/tattoo-font-generator/page.tsx']) {
       expect(read(file), file).toContain('FinishedWorkGallery')
     }
+    for (const file of ['app/old-english-font-generator/page.tsx', 'app/gothic-font-generator/page.tsx']) {
+      const source = read(file)
+      expect(source, file).toContain('StudioUpgradeStrip')
+      expect(source, file).not.toContain('FinishedWorkGallery')
+    }
     const gallery = read('components/studio/FinishedWorkGallery.tsx')
-    expect(gallery).toContain('loading=\'lazy\'')
+    expect(gallery).toContain("loading='lazy'")
     expect(gallery).toContain('width={item.width}')
     expect(gallery).toContain('height={item.height}')
+    const strip = read('components/studio/StudioUpgradeStrip.tsx')
+    expect(strip).toContain("loading='lazy'")
+    expect(strip).toContain('width={card.width}')
+    expect(strip).toContain('height={card.height}')
+    expect(strip).toContain('3D Gold Foil')
+    expect(strip).toContain('Outlined Vector SVG')
+    expect(strip).toContain('Mirrored Tattoo Stencil')
+    expect(strip).toContain("href: '/ai-font-generator'")
+    expect(strip).toContain("href: '/tattoo-font-generator'")
+  })
+
+  it('keeps homepage free anchors + adds dual Free/Pro path cards with lazy explicit-size images', () => {
+    const home = read('app/page.tsx')
+    expect(home).toContain('HomeDualPathCards')
+    expect(home).toContain('<HomeFontTools />')
+    expect(read('components/tools/HomeFontTools.tsx')).toContain("id='unicode-copy'")
+    expect(read('components/tools/HomeFontTools.tsx')).toContain("id='font-image'")
+    const cards = read('components/home/HomeDualPathCards.tsx')
+    expect(cards).toContain('Free Instant Copy &amp; 24 TTF')
+    expect(cards).toContain('Pro 3D Foil Art, Outlined SVG &amp; Tattoo Stencil')
+    expect(cards).toContain('$4.99 One-Time')
+    expect(cards).toContain("href='#unicode-copy'")
+    expect(cards).toContain("loading='lazy'")
+    expect(cards).toContain('width={640}')
+    expect(cards).toContain('height={320}')
+    expect(cards).toContain('width={sample.width}')
+    expect(cards).toContain('height={sample.height}')
+  })
+
+  it('replaces the AI page TTF promo with a lazy Before -> After glyph corridor and dual downloads', () => {
+    const aiPage = read('app/ai-font-generator/page.tsx')
+    expect(aiPage).toContain('BeforeAfterCorridor')
+    expect(aiPage).not.toContain('Need Ready-to-Install')
+    const corridor = read('components/studio/BeforeAfterCorridor.tsx')
+    expect(corridor).toContain('Before')
+    expect(corridor).toContain('After')
+    expect(corridor).toContain("loading='lazy'")
+    expect(corridor).toContain('width={640}')
+    expect(corridor).toContain('height={400}')
+    const studio = read('components/ai/MaterialLetteringStudio.tsx')
+    expect(studio).toContain('Download Transparent PNG')
+    expect(studio).toContain('Download Outlined Vector SVG')
+    expect(studio).toContain('1K Preview')
+    expect(studio).toContain('2K HD')
+    expect(studio).toContain('4K Print')
+    expect(studio).toContain('Dark Showcase')
+    expect(studio).toContain('Transparent Checkerboard')
+  })
+
+  it('structures the tattoo studio as a clear AI Skin Try-On + Thermal Stencil dual-core workbench', () => {
+    const tattoo = read('components/ai/TattooLetteringStudio.tsx')
+    expect(tattoo).toContain("id='ai-skin-tryon'")
+    expect(tattoo).toContain("id='thermal-stencil'")
+    expect(tattoo).toContain('1 · AI Skin Try-On')
+    expect(tattoo).toContain('2 · Mirrored Thermal Stencil')
+    expect(tattoo).toContain('Before / After comparison slider')
+    expect(tattoo).toContain('Mirrored for Thermal Paper')
+    expect(tattoo).toContain('Mirrored for direct skin transfer')
+    expect(tattoo).toContain('data-testid=\'thermal-stencil-preview\'')
   })
 })

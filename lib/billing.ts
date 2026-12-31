@@ -72,16 +72,16 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'pro',
     name: 'Pro Export Pass',
-    tagline: '$4.99 one-time · zero auto-renewal — 20 HD AI Render Credits + 30-day unlimited deterministic Pro exports',
+    tagline: '$4.99 one-time · zero recurring subscription · zero auto-renewal',
     badge: 'Most Popular · One-Time',
     priceUsd: PRO_EXPORT_PASS_PRICE_USD,
     oneTimePriceUsd: PRO_EXPORT_PASS_PRICE_USD,
     creditsLabel: '20 HD AI Render Credits (never expire)',
     creditsPerCycle: PRO_EXPORT_PASS_CREDITS,
     highlights: [
-      'One-time payment — zero recurring subscription, zero auto-renewal',
-      '20 HD AI Render Credits (never expire): 3D Vintage Material Lettering & AI Tattoo Skin Try-On via Gemini. 1 credit = 2K transparent/high-res; optional 2 credits = 4K print-ready',
-      '30-day unlimited deterministic Pro exports: true Outlined Vector SVG via opentype.js (Cricut, Illustrator, print/embroidery ready), 4K 300DPI transparent PNG, and 300DPI mirrored thermal tattoo stencil (PDF & SVG)',
+      '20 HD AI Render Credits (never expire) — 3D Vintage Material Lettering & AI Tattoo Skin Try-On via Gemini (1 credit = 2K transparent/high-res; optional 2 credits = 4K print-ready)',
+      '30-day unlimited true Outlined Vector SVG via opentype.js + 4K 300DPI transparent PNG',
+      '30-day unlimited 300DPI mirrored thermal tattoo stencil (PDF & SVG, Outline/Solid, 3"/4"/5"/6" ruler)',
       'Commercial & POD usage rights for rendered lettering and SIL OFL/Apache font outlines (1 personal-use exception: Old Englishish Regular)'
     ],
     ctaLabel: 'Get Pro Export Pass ($4.99)'

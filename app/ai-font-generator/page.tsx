@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import EraCopywriterWidget from '@/components/ai/EraCopywriterWidget'
 import MaterialLetteringStudio from '@/components/ai/MaterialLetteringStudio'
+import BeforeAfterCorridor from '@/components/studio/BeforeAfterCorridor'
 import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
 import { buildToolMetadata } from '@/lib/seo'
 import { applicationSchema, breadcrumbSchema, faqSchema } from '@/lib/schema'
@@ -101,40 +102,9 @@ export default function AiFontGeneratorPage() {
 
       <MaterialLetteringStudio initialText='OldFont' initialFontId='unifraktur' />
 
-      <EraCopywriterWidget defaultEra='shakespearean' />
+      <BeforeAfterCorridor />
 
-      <section className='rounded-2xl border border-brass/30 bg-gradient-to-br from-parchment/60 to-white p-6 sm:p-8'>
-        <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-          <div className='space-y-2'>
-            <span className='rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-semibold text-white'>
-              Finished Art Lettering · Not a .ttf Builder
-            </span>
-            <h2 className='text-2xl font-semibold text-ink'>
-              Need Ready-to-Install .ttf Fonts? Download 24 Free Open-Source Files
-            </h2>
-            <p className='max-w-2xl text-sm text-gray-700'>
-              OldFont AI renders finished lettering artwork and true outlined vector SVG—it does not compile custom AI
-              font binaries. For ready-to-install typefaces, download our 24 verified local <code>.ttf</code> files (23
-              under SIL Open Font License 1.1 or Apache 2.0, 1 personal-use). For deterministic 4K transparent PNGs and
-              matched outlines, use the outlined vector studio above.
-            </p>
-          </div>
-          <div className='flex shrink-0 flex-col gap-2 sm:flex-row'>
-            <Link
-              href='/free-old-fonts-download'
-              className='inline-flex min-h-11 items-center justify-center rounded-xl bg-brass px-5 py-3 text-sm font-semibold text-white shadow hover:bg-brass/90'
-            >
-              Download Free .ttf Fonts →
-            </Link>
-            <Link
-              href='/pricing'
-              className='inline-flex min-h-11 items-center justify-center rounded-xl border border-line-strong bg-white px-5 py-3 text-sm font-semibold text-ink hover:border-ink'
-            >
-              $4.99 Pro Export Pass
-            </Link>
-          </div>
-        </div>
-      </section>
+      <EraCopywriterWidget defaultEra='shakespearean' />
 
       <section className='space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
+import StudioUpgradeStrip from '@/components/studio/StudioUpgradeStrip'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -97,12 +97,13 @@ export default function GothicFontGeneratorPage() {
         styles={['bold-fraktur', 'fraktur', 'gothic-cross', 'medieval-crest', 'double-struck', 'small-caps']}
       />
 
+      <StudioUpgradeStrip />
+
       <section className='space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Gothic &amp; Blackletter Graphics Studio</h2>
         <p className='text-gray-700'>
           Preview Pirata One, Texturina, Germania One, and Grenze Gotisch on dark velvet or transparent backgrounds.
         </p>
-        <FinishedWorkGallery showStudioLink={false} />
         <FontGeneratorTool
           pageTitle='Gothic Poster & Apparel Studio'
           pageDescription='Craft dark gothic titles with metallic gold or crimson ink.'
