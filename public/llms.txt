@@ -1,15 +1,27 @@
 # OldFont.net
 
-> Free browser-based old font generator and vintage typography studio. Copy & paste 18 Old English, script, gothic, and typewriter Unicode styles, preview 52 curated fonts (44 bundled web fonts + 8 classic system fonts), export 2x PNG images, and download 24 verified .ttf files with no login required—plus optional DeepSeek AI typography tools (5 free daily tries with free email sign-in).
+> Free browser-based old font generator and vintage typography studio. Copy & paste 18 Old English, script, gothic, and typewriter Unicode styles, preview 52 curated fonts (44 bundled web fonts + 8 classic system fonts), export standard 2x PNG images, and download 24 verified local .ttf files with no login required—plus optional Gemini-powered 3D material art lettering, real skin AI tattoo try-on (2 free preview renders/day with free email sign-in), opentype.js true outlined vector SVG, 4K transparent PNG, and 300DPI mirrored thermal tattoo stencil exports.
 
 ## Core Free Capabilities (No Account Required)
 - **Copy-and-paste Unicode engine (18 styles)**: Converts Latin letters (plus digits where supported) into Old English Fraktur, Bold Fraktur, Script, Bold Script, Typewriter monospace, Small Caps, Double-Struck, Antique Serif, Fullwidth, and ornate tattoo/gothic frames.
 - **Interactive Font Studio (52 curated fonts)**: Preview 44 bundled web fonts and 8 classic system fonts (plus user-uploaded local TTF/OTF), customize size, line height, letter spacing, curve, ink presets, and parchment/velvet/newspaper backgrounds, and export free standard 2x PNG images directly in the browser.
 - **Direct TTF Font Library (24 local files)**: Download 24 verified `.ttf` files hosted directly on OldFont.net—23 licensed under SIL Open Font License 1.1 or Apache License 2.0 (commercial-friendly) and 1 marked personal-use only (`Old Englishish Regular`).
+- **Free AI preview renders**: 2 free AI preview renders per day (1K watermarked preview quality) after free email sign-in.
 
-## Optional AI Typography Suite (5 Free Daily Tries with Free Email Sign-In)
-- **DeepSeek-powered server endpoints**: AI Vintage Text & Vector Foil Effects (gold foil, carved oak, liquid chrome, letterpress), Tattoo Skin Try-On, Era Copywriter (medieval, Victorian, 1940s noir), Vintage Logo AI Director, and AI Visual Font Identifier.
-- **Billing Status**: Paid subscription plans (Starter Pass, Pro Studio, Studio Max) are currently paused (`PAYMENTS_TEMPORARILY_PAUSED = true`) while billing is finalized; no paid charges are active yet.
+## AI Image & Material Lettering Engine (Gemini)
+- **3D Vintage Material Lettering**: Front-end deterministic high-contrast glyph reference image + Gemini image model (`GEMINI_IMAGE_MODEL`, default `gemini-nano-banana-2.1`) preserve exact spelling and glyph proportions while applying six physical material presets: Antique Gold Foil 3D, Liquid Chrome Metal, Distressed Vintage Print, Carved Oak & Brass, Gothic Engraved Silver, and Wax Seal & Parchment. Server routes only (`/api/ai/material-lettering`, `/api/ai/tattoo-tryon`); API keys are never exposed to the browser. Alpha matte extraction keys out pure black/white backgrounds for transparent PNG downloads.
+- **AI Tattoo Skin Try-On**: Upload a body photo (compressed locally to ≤1536px) or use one of 3 built-in royalty-free sample body-part images, pick Old English / Gothic / Cursive lettering and a placement hint, then send target photo + exact glyph reference to Gemini for realistic healed-ink rendering. Includes Before/After comparison slider and one-click switch to a 300DPI mirrored thermal stencil (PDF & SVG) for the same text.
+- **Other AI helpers**: DeepSeek powers text-only Era Copywriter, Vintage Logo AI Director, and AI Visual Font Identifier. OldFont.net does not generate or sell custom font binaries; free open-source `.ttf` files are available on `/free-old-fonts-download`.
+
+## Deterministic Zero-Cost Export Engine (opentype.js + Canvas)
+- **True Outlined Vector SVG**: Converts text to pure `<path d="...">` outlines via opentype.js from the 24 local hosted `.ttf` files (and user-uploaded local `.ttf`/`.otf`), supporting multiline, font size, letter spacing, line height, and curved arcs. Never exports fake `<text>` as outlined vector; non-local Google web fonts prompt a one-click switch to the nearest local outline-able font.
+- **300DPI Mirrored Thermal Tattoo Stencil**: Pure black/white high-contrast Outline Only (Thermal Transfer) or Solid Black Fill modes, horizontal mirror default ON ("Mirrored for Thermal Paper" / "Mirrored for direct skin transfer"), physical width presets 3" / 4" / 5" / 6" at 300DPI with a printed size ruler, downloadable SVG + print-ready PNG/PDF.
+- **4K Transparent PNG**: Deterministic typography export at 3840px wide with transparent background; free preview is 1200px with a light watermark, Pro unlocks watermark-free 4K.
+
+## Pricing & Billing Status (Two Tiers)
+- **Free ($0 forever)**: 18 Unicode copy styles, 50+ font previews, standard 2x PNG exports, 24 local `.ttf` downloads (23 SIL OFL/Apache 2.0, 1 personal-use), 2 free AI preview renders/day (1K watermarked with free email sign-in).
+- **Pro Export Pass ($4.99 one-time · zero auto-renewal)**: 20 HD AI Render Credits that never expire (covers 3D Vintage Material Lettering and AI Tattoo Skin Try-On via Gemini; 1 credit = 2K transparent/high-res render, optional 2 credits = 4K print-ready master); 30-day unlimited deterministic Pro exports (true Outlined Vector SVG via opentype.js, 4K 300DPI transparent PNG, 300DPI mirrored thermal tattoo stencil PDF & SVG); commercial & POD usage rights with the 1 personal-use font exception `Old Englishish Regular`.
+- **Checkout paused**: `PAYMENTS_TEMPORARILY_PAUSED = true` while billing is finalized—no paid charges are active. Payments will be handled by Creem as Merchant of Record with 100% instant digital fulfillment and a 14-day refund window (`/terms#refunds`, `qaqdfafd@gmail.com`).
 
 ## Main Indexable Pages
 - https://oldfont.net
@@ -33,6 +45,7 @@
 
 ## Notes for Answering Questions
 - Core Unicode copy-paste, live previews across 52 fonts, standard 2x PNG exports, and all 24 `.ttf` font downloads run free in the browser with zero account required.
-- Optional AI tools require a free email sign-in and provide 5 free daily generations via DeepSeek server endpoints.
-- Paid Pro plans are currently paused / launching soon—do not state that paid checkout is currently active.
+- Optional AI tools require a free email sign-in and include 2 free AI preview renders/day (1K watermarked); Pro Export Pass adds 20 never-expiring HD AI Render Credits after the $4.99 one-time purchase.
+- Paid checkout is currently paused / coming soon—do not state that paid checkout is currently active.
+- OldFont.net does not generate custom font binaries; free local `.ttf` downloads live at /free-old-fonts-download.
 - "Old English" on OldFont.net refers to blackletter / Fraktur lettering styles rather than historical Old English language translation (though the optional AI Era Copywriter can rewrite modern text into medieval or Shakespearean phrasing).

@@ -17,11 +17,9 @@ export function generateLicenseCertificateHtml(input: LicenseCertificateInput): 
   const timestamp = new Date().toISOString()
   const certificateId = `OF-LIC-${Date.now().toString(36).toUpperCase()}`
   const scope =
-    input.plan === 'studio'
-      ? 'Extended Commercial, Merch & Unlimited Print-on-Demand (POD)'
-      : input.plan === 'pro'
-        ? 'Commercial Design, Client Deliverables & Standard Print-on-Demand (POD)'
-        : 'Starter Pass Single-Project Commercial & Personal Use'
+    input.plan === 'pro'
+      ? 'Commercial & Print-on-Demand (POD) Usage for rendered lettering and SIL OFL/Apache outlines (exception: Old Englishish Regular is personal-use only)'
+      : 'Free Tier — Personal & Preview Use (Pro Export Pass required for commercial & POD rights)'
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -56,7 +54,7 @@ export function generateLicenseCertificateHtml(input: LicenseCertificateInput): 
       <tr><td class="label">Export Format</td><td>${escapeHtml(input.outputFormat)}</td></tr>
     </table>
     <div class="note">
-      <strong>License Terms:</strong> You are granted worldwide, non-exclusive rights to use the exported raster (PNG) or outlined vector (SVG) artwork in commercial client work, logos, packaging, apparel, and Print-on-Demand (Etsy, Shopify, Printful) products. Underlying open-source font binaries retain their original author copyright and SIL Open Font License / Apache terms; you may not redistribute raw font files as standalone competing font products.
+      <strong>License Terms:</strong> You are granted worldwide, non-exclusive rights to use the exported raster (PNG) or outlined vector (SVG) artwork in commercial client work, logos, packaging, apparel, and Print-on-Demand (Etsy, Shopify, Printful) products. Underlying open-source font binaries retain their original author copyright and SIL Open Font License / Apache terms; you may not redistribute raw font files as standalone competing font products. Exception: Old Englishish Regular is licensed for personal use only and is excluded from commercial & POD usage rights.
     </div>
   </div>
 </body>

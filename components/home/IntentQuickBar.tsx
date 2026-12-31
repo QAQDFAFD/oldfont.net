@@ -19,9 +19,9 @@ const INTENTS = [
   },
   {
     href: '/ai-font-generator',
-    title: 'AI 3D Effects & Rewrite',
-    subtitle: '24K foil, chrome & wood',
-    badge: '5 Free / Day',
+    title: 'AI 3D Material Lettering',
+    subtitle: 'Gold foil, chrome & 4K PNG',
+    badge: '2 Free / Day',
     icon: Sparkles
   },
   {

@@ -5,8 +5,10 @@ import {
   canUseProExports,
   FREE_DAILY_CREDITS,
   getPlanById,
+  normalizePlanTier,
   PAYMENTS_PAUSED_NOTICE,
   PAYMENTS_TEMPORARILY_PAUSED,
+  PRO_EXPORT_PASS_CREDITS,
   type BillingInterval,
   type PaywallTrigger,
   type PlanTier
@@ -186,7 +188,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       const source = raw || legacyRaw
       if (source) {
         const parsed = JSON.parse(source) as UserState & { creditDate?: string }
-        const plan = parsed.plan ?? 'free'
+        const plan = normalizePlanTier(parsed.plan)
         const isFreeDailyRefresh = plan === 'free' && (parsed.creditDate !== todayKey() || !raw)
         const baseCredits = parsed.credits ?? FREE_DAILY_CREDITS
         hasStoredEmail = Boolean(parsed.email)
@@ -289,7 +291,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     [user.plan, user.starterPassExpiresAt]
   )
 
-  const isPro = user.plan === 'pro' || user.plan === 'studio' || hasProExports
+  const isPro = user.plan === 'pro' || hasProExports
 
   const openPaywall = useCallback(
     (trigger: PaywallTrigger = 'general') => {
@@ -332,7 +334,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     (cost: number, reason: string) => {
       if (!user.email) {
         openAuthModal(
-          'Sign in with your email to unlock 5 free daily DeepSeek AI renders (protects our API from automated abuse).'
+          'Sign in with your email to unlock 2 free daily AI preview renders (protects our API from automated abuse).'
         )
         return false
       }
@@ -444,9 +446,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         ...user,
         email: user.email || 'preview@oldfont.net',
         plan: tier,
-        credits: plan.creditsPerCycle,
-        starterPassExpiresAt:
-          tier === 'starter' ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null,
+        credits: tier === 'pro' ? PRO_EXPORT_PASS_CREDITS : plan.creditsPerCycle,
+        starterPassExpiresAt: null,
         demoMode: true
       })
       setPaywallTrigger(null)

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { getPlanById, type PlanTier } from '@/lib/billing'
+import { getPlanById, normalizePlanTier, type PlanTier } from '@/lib/billing'
 import { getSupabaseAdminClient } from '@/lib/supabase-admin'
 import { getWaffoClient } from '@/lib/waffo'
 
@@ -28,16 +28,13 @@ async function grantPlanEntitlement(input: {
   const supabase = getSupabaseAdminClient()
   if (!supabase) return
 
-  const planId: PlanTier = input.meta.planId && ['starter', 'pro', 'studio'].includes(input.meta.planId)
-    ? input.meta.planId
-    : 'pro'
+  const planId: PlanTier = normalizePlanTier(input.meta.planId ?? 'pro')
   const plan = getPlanById(planId)
   const updatePayload: Record<string, unknown> = {
     plan: planId,
     credits_balance: plan.creditsPerCycle,
     subscription_status: input.status || 'ACTIVE',
-    starter_pass_expires_at:
-      planId === 'starter' ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null,
+    starter_pass_expires_at: null,
     ...(input.subscriptionId ? { waffo_subscription_id: input.subscriptionId } : {}),
     ...(input.orderId ? { waffo_last_order_id: input.orderId } : {}),
     updated_at: new Date().toISOString()

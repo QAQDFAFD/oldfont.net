@@ -65,7 +65,7 @@ const faqs = [
   {
     question: 'Is OldFont.net free to use?',
     answer:
-      'Yes. Copying all 18 Unicode styles, previewing 50+ fonts, exporting standard 2x PNGs, and downloading 24 TTF fonts are free with no account required. Signing in free with your email unlocks 5 daily DeepSeek AI generations; paid Pro subscription plans are currently paused and launching soon.'
+      'Yes. Copying all 18 Unicode styles, previewing 50+ fonts, exporting standard 2x PNGs, and downloading 24 TTF fonts are free with no account required. Signing in free with your email unlocks 2 free AI preview renders every day (Gemini 3D material lettering and AI tattoo try-on); the one-time $4.99 Pro Export Pass is currently paused and launching soon.'
   },
   {
     question: 'How do I copy and paste Old English text?',
@@ -151,9 +151,9 @@ const STYLE_DIRECTORY = [
     href: '/ai-font-generator',
     code: '07',
     glyph: '24K',
-    tag: 'DeepSeek AI',
-    title: 'AI 3D Text Effects',
-    desc: '24K gold foil, carved oak, liquid chrome & 1890s letterpress',
+    tag: 'Gemini Image AI',
+    title: 'AI 3D Material Lettering',
+    desc: '3D antique gold foil, liquid chrome, carved oak & gothic silver',
     font: 'font-display'
   },
   {

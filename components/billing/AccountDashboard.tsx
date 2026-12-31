@@ -74,7 +74,7 @@ export default function AccountDashboard() {
           <p className='text-xs font-semibold uppercase tracking-wide text-gray-500'>Current Tier</p>
           <p className='mt-2 flex items-center gap-2 text-lg font-bold text-ink dark:text-gray-100'>
             <Crown className='h-5 w-5 text-brass' />
-            {user.plan.toUpperCase()} {user.demoMode ? '(Demo)' : ''}
+            {user.plan === 'pro' ? 'PRO EXPORT PASS' : 'FREE'} {user.demoMode ? '(Demo)' : ''}
           </p>
           <div className='mt-3 flex flex-wrap gap-2'>
             {!hasProExports ? (
@@ -84,11 +84,11 @@ export default function AccountDashboard() {
                   onClick={() => openPaywall('general')}
                   className='rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white dark:bg-brass'
                 >
-                  {PAYMENTS_TEMPORARILY_PAUSED ? 'Subscriptions Coming Soon' : 'Upgrade to Pro'}
+                  {PAYMENTS_TEMPORARILY_PAUSED ? 'Pro Export Pass Coming Soon' : 'Get Pro Export Pass ($4.99)'}
                 </button>
                 {PAYMENTS_TEMPORARILY_PAUSED && (
                   <p className='text-[11px] text-gray-500 dark:text-gray-400'>
-                    Paid billing is temporarily paused · Enjoy 5 free AI credits daily.
+                    Paid billing is temporarily paused · Enjoy 2 free AI preview renders daily.
                   </p>
                 )}
               </div>
