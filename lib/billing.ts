@@ -164,7 +164,7 @@ export const PAYWALL_COPY: Record<
   }
 }
 
-export function canUseProExports(plan: PlanTier, _expiresAt?: string | null): boolean {
+export function canUseProExports(plan: PlanTier): boolean {
   return plan === 'pro'
 }
 

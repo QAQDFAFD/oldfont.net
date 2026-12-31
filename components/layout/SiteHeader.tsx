@@ -76,7 +76,7 @@ export default function SiteHeader() {
                 className={`absolute left-0 top-full z-40 w-64 pt-1 transition-opacity duration-150 ${
                   generatorsOpen
                     ? 'pointer-events-auto visible opacity-100'
-                    : 'pointer-events-none invisible opacity-0 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100'
+                    : 'pointer-events-none invisible group-hover:pointer-events-auto group-hover:visible group-focus-within:pointer-events-auto group-focus-within:visible'
                 }`}
               >
                 <div className='rounded-xl border border-line-strong bg-white p-2 shadow-xl dark:border-line-dark dark:bg-paper-dark'>

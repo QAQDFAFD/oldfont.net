@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import ProStudioLinkLine from '@/components/studio/ProStudioLinkLine'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -61,6 +62,8 @@ export default function OldInternetFontGeneratorPage() {
 
       <UnicodeTextTool heading='Copy & paste retro computer text' description='Unicode typewriter letters and small caps work in many bios, captions and usernames.'
         defaultText='Welcome to my homepage' styles={['monospace', 'small-caps', 'script']} />
+
+      <ProStudioLinkLine />
 
       <section className='space-y-4'>
         <h2 className='text-2xl font-semibold text-ink'>Old internet fonts by era</h2>

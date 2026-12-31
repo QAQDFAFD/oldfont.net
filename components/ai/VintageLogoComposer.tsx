@@ -7,7 +7,7 @@ import { trackFontEvent } from '@/lib/analytics'
 import { AI_CREDIT_COSTS } from '@/lib/billing'
 import { fontOptions, studioFontVariables } from '@/lib/fonts'
 import { downloadSvgFile, generateVectorSvgString, triggerDownload } from '@/lib/studio-export'
-import { LOCAL_FONT_FILE_BY_ID, type FrameMode } from '@/lib/studio-presets'
+import { LOCAL_FONT_FILE_BY_ID, getNearestLocalFontId, type FrameMode } from '@/lib/studio-presets'
 
 type BrandVibe = 'coffee' | 'tavern' | 'streetwear' | 'wedding' | 'western' | 'newspaper'
 
@@ -109,11 +109,28 @@ export default function VintageLogoComposer() {
       openPaywall('export_svg')
       return
     }
-    const localFile = LOCAL_FONT_FILE_BY_ID[selectedFont.id]
-    const { svg } = await generateVectorSvgString({
+    let fontForExport = selectedFont
+    let localFile = LOCAL_FONT_FILE_BY_ID[fontForExport.id]
+    if (!localFile) {
+      const nearestId = getNearestLocalFontId(fontForExport.id)
+      const nearestFont = fontOptions.find(font => font.id === nearestId)
+      if (nearestFont && LOCAL_FONT_FILE_BY_ID[nearestFont.id]) {
+        fontForExport = nearestFont
+        localFile = LOCAL_FONT_FILE_BY_ID[nearestFont.id]
+        setFontId(nearestFont.id)
+        setRationale(
+          `Switched to ${nearestFont.label} (local outline-able font) so the vector SVG exports as true <path> outlines instead of fake <text>.`
+        )
+      }
+    }
+    if (!localFile) {
+      setRationale('True outlined vector SVG requires one of the 24 local .ttf fonts. Pick a local font and try again.')
+      return
+    }
+    const { svg, outlined } = await generateVectorSvgString({
       text: `${brandName}\n${subtitle}\n${year}`,
-      fontFamily: selectedFont.fontFamily,
-      fontUrl: localFile ? `/fonts/${localFile}` : undefined,
+      fontFamily: fontForExport.fontFamily,
+      fontUrl: `/fonts/${localFile}`,
       fontSize: 48,
       letterSpacing: 2,
       lineHeight: 1.25,
@@ -125,6 +142,10 @@ export default function VintageLogoComposer() {
       frame,
       effect: 'flat'
     })
+    if (!outlined) {
+      setRationale('Could not read local font outlines for this export. Please try again with a locally hosted .ttf font.')
+      return
+    }
     downloadSvgFile(svg, `oldfont-badge-${brandName.toLowerCase().replace(/\s+/g, '-')}.svg`)
     trackFontEvent('export_svg_success', fontId, 'svg')
   }

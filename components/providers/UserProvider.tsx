@@ -286,10 +286,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, [persistUser])
 
-  const hasProExports = useMemo(
-    () => canUseProExports(user.plan, user.starterPassExpiresAt),
-    [user.plan, user.starterPassExpiresAt]
-  )
+  const hasProExports = useMemo(() => canUseProExports(user.plan), [user.plan])
 
   const isPro = user.plan === 'pro' || hasProExports
 

@@ -61,6 +61,7 @@ export type FontControlsProps = {
   pageDescription: string
   onCopyHtml: () => Promise<void>
   onExportPng: () => void
+  onExportPreviewPng: () => void
   onExport4kPng: () => void
   onExportSvg: () => void
   onExportStencil: () => void
@@ -116,6 +117,7 @@ export default function FontControls({
   pageDescription,
   onCopyHtml,
   onExportPng,
+  onExportPreviewPng,
   onExport4kPng,
   onExportSvg,
   onExportStencil,
@@ -491,7 +493,7 @@ export default function FontControls({
                 onChange={e => setTransparentBg(e.target.checked)}
                 className='h-4 w-4 accent-brass'
               />
-              Preview with transparent alpha checkerboard (4K export requires Pro / Starter Pass)
+              Preview with transparent alpha checkerboard (4K 300DPI export requires the Pro Export Pass)
             </label>
           </div>
         )}
@@ -511,12 +513,21 @@ export default function FontControls({
 
             <button
               type='button'
+              onClick={onExportPreviewPng}
+              disabled={isExporting}
+              className='inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink active:scale-[0.98] dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
+            >
+              <span>PNG Preview 1200px (Free)</span>
+            </button>
+
+            <button
+              type='button'
               onClick={onExport4kPng}
               disabled={isExporting}
               className='inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-parchment px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink active:scale-[0.98] dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
             >
               <Crown className='h-3.5 w-3.5 text-brass' />
-              <span>{hasProExports ? '4K Transparent PNG' : '4K Transparent (Pro)'}</span>
+              <span>{hasProExports ? '4K Transparent PNG (3840px)' : '4K Transparent + Outlined SVG (Pro)'}</span>
             </button>
 
             <button
@@ -526,7 +537,7 @@ export default function FontControls({
               className='inline-flex items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-parchment px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink active:scale-[0.98] dark:border-line-dark dark:bg-[#1c1b18] dark:text-ink-dark'
             >
               <Sparkles className='h-3.5 w-3.5 text-brass' />
-              <span>{hasProExports ? 'Vector SVG' : 'Vector SVG (Pro)'}</span>
+              <span>{hasProExports ? 'Outlined Vector SVG' : 'Outlined Vector SVG (Pro)'}</span>
             </button>
 
             {showTattooControls && (
@@ -567,10 +578,7 @@ export default function FontControls({
               <FileCheck2 className='h-3.5 w-3.5' /> Commercial / POD Certificate
             </button>
             <Link
-              href={{
-                pathname: '/ai-font-generator',
-                hash: `text=${encodeURIComponent(text.slice(0, 80))}&font=${encodeURIComponent(selectedFont.id)}`
-              }}
+              href='/ai-font-generator'
               className='inline-flex items-center gap-1 font-semibold text-brass underline underline-offset-4'
             >
               <Sparkles className='h-3.5 w-3.5' /> Render AI Gold / Wood / Chrome →

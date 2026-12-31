@@ -105,6 +105,7 @@ export function resolveWaffoCheckoutSpec(
   description: string
   periodInterval?: '1' | '12'
 } {
+  void _interval
   const plan = getPlanById(planId)
   return {
     mode: 'order',

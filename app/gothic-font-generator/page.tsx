@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import FinishedWorkGallery from '@/components/studio/FinishedWorkGallery'
 import FontGeneratorTool from '@/components/tools/FontGeneratorTool'
 import UnicodeTextTool from '@/components/tools/UnicodeTextTool'
 import { buildToolMetadata } from '@/lib/seo'
@@ -101,6 +102,7 @@ export default function GothicFontGeneratorPage() {
         <p className='text-gray-700'>
           Preview Pirata One, Texturina, Germania One, and Grenze Gotisch on dark velvet or transparent backgrounds.
         </p>
+        <FinishedWorkGallery showStudioLink={false} />
         <FontGeneratorTool
           pageTitle='Gothic Poster & Apparel Studio'
           pageDescription='Craft dark gothic titles with metallic gold or crimson ink.'

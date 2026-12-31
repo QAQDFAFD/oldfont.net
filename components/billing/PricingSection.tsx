@@ -32,7 +32,7 @@ export default function PricingSection() {
   }
 
   return (
-    <div className='space-y-8'>
+    <div data-testid='pricing-tiers' className='space-y-8'>
       {PAYMENTS_TEMPORARILY_PAUSED && (
         <div className='flex flex-col justify-between gap-4 rounded-2xl border border-amber-300/80 bg-amber-50/90 p-5 text-ink shadow-sm dark:border-amber-700/60 dark:bg-amber-950/35 dark:text-amber-100 md:flex-row md:items-center'>
           <div className='space-y-1.5'>
@@ -145,10 +145,7 @@ export default function PricingSection() {
                   <p className='mt-2 text-xs leading-relaxed text-muted dark:text-muted-dark'>{plan.tagline}</p>
 
                   <div className='mt-5 border-b border-line pb-5 dark:border-line-dark'>
-                    <p className='text-3xl font-bold text-ink dark:text-ink-dark'>
-                      {displayPrice}{' '}
-                      {plan.id === 'free' && <span className='text-xs font-normal text-muted'>/ forever</span>}
-                    </p>
+                    <p className='text-3xl font-bold text-ink dark:text-ink-dark'>{displayPrice}</p>
                     <p className='text-xs text-muted dark:text-muted-dark'>{priceSuffix}</p>
                     <p className='mt-2.5 inline-flex items-center gap-1 rounded-md bg-parchment px-2.5 py-1 font-mono text-[11px] font-semibold text-brass dark:bg-[#1c1b18]'>
                       <Sparkles className='h-3 w-3' /> {plan.creditsLabel}
@@ -217,7 +214,7 @@ export default function PricingSection() {
 
       <p className='text-center text-xs text-muted dark:text-muted-dark'>
         Payments are handled by Creem as Merchant of Record once checkout opens. Read our{' '}
-        <Link href='/terms#refunds' className='underline underline-offset-4'>
+        <Link href='/terms#refunds' className='inline-flex min-h-11 items-center underline underline-offset-4'>
           14-day refund policy
         </Link>
         .
